@@ -1,0 +1,138 @@
+{
+  "minVersion": "0.1",
+  "headerImage": "",
+  "tintColor": "#007AFF",
+  "tabs": [
+    {
+      "tabname": "עברית",
+      "views": [
+        {
+          "class": "DepictionHeaderView",
+          "title": "Reloc",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "סימולציית מיקום GPS ברמת אביזר חיצוני",
+          "useBoldText": false,
+          "useBottomMargin": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "**מה זה Reloc?**\n\nReloc היא אפליקציית סימולציית מיקום (GPS Spoofing) שפועלת ברמת אביזר חיצוני. היא יוצרת במכשיר חיבור וירטואלי של GPS ומזרימה נתוני מיקום (NMEA), כך שהמערכת מתייחסת למיקום כאילו הוא מגיע ממכשיר GPS אמיתי.\n\n**יתרונות:**\n- עובד ישירות במכשיר (בלי מחשב אחרי ההתקנה)\n- לא דורש VPN או פרוקסי\n- לא דורש זיווג קבוע למחשב\n- תומך במסלולים (הליכה / ריצה / נהיגה)\n- שליטה במהירות ובנקודות עצירה\n- עובד ברקע\n\n**איך משתמשים:**\n1. התקן את החבילה\n2. תן הרשאת **מיקום תמיד** + **מיקום מדויק**\n3. בחר נקודה במפה / חפש כתובת / הזן קואורדינטות\n4. הפעל את הסימולציה",
+          "useSpacing": true,
+          "useMargins": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "מפתח מקורי",
+          "text": "Reukix"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "אריזה",
+          "text": "Omri Guez"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "גרסה",
+          "text": "1.0.6"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Bundle ID",
+          "text": "dev.reloc.ios"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "קטגוריה",
+          "text": "Tweaks"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "תאימות",
+          "text": "iOS 16.0+"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "ארכיטקטורה",
+          "text": "iphoneos-arm64"
+        }
+      ],
+      "class": "DepictionStackView"
+    },
+    {
+      "tabname": "English",
+      "views": [
+        {
+          "class": "DepictionHeaderView",
+          "title": "Reloc",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "Accessory-level GPS location simulator",
+          "useBoldText": false,
+          "useBottomMargin": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "**What is Reloc?**\n\nReloc is an accessory-level GPS location simulator for iPhone and iPad. It creates a virtual GPS accessory on the device and streams NMEA location data, so iOS treats the coordinates as if they come from a real external GPS device.\n\n**Key features:**\n- Works fully on-device (no computer needed after install)\n- No VPN or proxy required\n- No permanent computer pairing needed\n- Supports routes (walking / running / driving)\n- Speed control and multi-stop routes\n- Background support\n\n**How to use:**\n1. Install the package\n2. Grant **Always** location permission + **Precise Location**\n3. Pick a point on the map / search address / enter coordinates\n4. Start the simulation",
+          "useSpacing": true,
+          "useMargins": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Original Author",
+          "text": "Reukix"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Packaging",
+          "text": "Omri Guez"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Version",
+          "text": "1.0.6"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Bundle ID",
+          "text": "dev.reloc.ios"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Section",
+          "text": "Tweaks"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Compatibility",
+          "text": "iOS 16.0+"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Architecture",
+          "text": "iphoneos-arm64"
+        }
+      ],
+      "class": "DepictionStackView"
+    }
+  ],
+  "class": "DepictionTabView"
+}
