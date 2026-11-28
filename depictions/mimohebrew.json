@@ -1,0 +1,91 @@
+{
+  "minVersion": "0.1",
+  "tintColor": "#5856D6",
+  "tabs": [
+    {
+      "tabname": "עברית",
+      "views": [
+        {
+          "class": "DepictionHeaderView",
+          "title": "Mimo Hebrew Localization",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "תרגום מלא לעברית עבור אפליקציית Mimo",
+          "useBoldText": false
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "**Mimo** היא אפליקציה ללימוד תכנות (Python, JavaScript, HTML ועוד).\n\nחבילה זו מחליפה את קבצי התרגום באנגלית בגרסה עברית מלאה (כולל stringsdict).\n\n**שימוש:** התקן → סגור לגמרי את Mimo → פתח מחדש.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "מחבר התרגום",
+          "text": "Omri Guez"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "גרסה",
+          "text": "1.0"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "קטגוריה",
+          "text": "Localization"
+        }
+      ],
+      "class": "DepictionStackView"
+    },
+    {
+      "tabname": "English",
+      "views": [
+        {
+          "class": "DepictionHeaderView",
+          "title": "Mimo Hebrew Localization",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "Full Hebrew translation for the Mimo app",
+          "useBoldText": false
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "**Mimo** is a learn-to-code app (Python, JavaScript, HTML and more).\n\nThis package replaces the English localization files with a full Hebrew version (including stringsdict).\n\n**Usage:** Install → fully close Mimo → reopen.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Translation Author",
+          "text": "Omri Guez"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Version",
+          "text": "1.0"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Section",
+          "text": "Localization"
+        }
+      ],
+      "class": "DepictionStackView"
+    }
+  ],
+  "class": "DepictionTabView"
+}
