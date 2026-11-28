@@ -1,0 +1,18 @@
+{
+  "minVersion": "0.1",
+  "class": "DepictionTabView",
+  "tintColor": "#007aff",
+  "tabs": [
+    {
+      "tabname": "פרטים",
+      "class": "DepictionStackView",
+      "views": [
+        {"class": "DepictionHeaderView", "title": "OnePhoto Hebrew", "useBoldText": true},
+        {"class": "DepictionMarkdownView", "markdown": "חבילת תרגום לעברית של ביטויי Siri באפליקציה **OnePhoto**.\n\nההתקנה מחליפה את קובץ ה-NLU של האפליקציה בגרסה העברית, והסרת החבילה משחזרת את המקור.", "useSpacing": true},
+        {"class": "DepictionTableTextView", "title": "גרסה", "text": "1.1"},
+        {"class": "DepictionTableTextView", "title": "תרגום", "text": "Omri Guez"},
+        {"class": "DepictionTableTextView", "title": "Bundle ID", "text": "com.01mvp.photodelete"}
+      ]
+    }
+  ]
+}
