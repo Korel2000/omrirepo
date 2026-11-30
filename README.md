@@ -1,27 +1,25 @@
  # Omri's Repository
 
-סורס אישי ל-Jailbreak (Sileo / Zebra) — תרגומים לעברית, טוויקים ואפליקציות.
+Personal jailbreak repository for Sileo / Zebra — Hebrew localizations, tweaks, and apps.
 
-**כתובת המקור:**
-## מה יש בסורס
-
-## מה יש בסורס
+**Source URL:**
+## מה יש בסורס## What's included
 
 ### Localization
-תרגומים מלאים לעברית לאפליקציות וטוויקים שונים.
+Full Hebrew translation packs for various apps and tweaks.
 
 ### Tweaks / Apps
-טוויקים ואפליקציות מוכנים להתקנה דרך Sileo (חלקם מומלץ דרך TrollStore).
+Ready-to-install tweaks and apps via Sileo (some are recommended to install through TrollStore).
 
-## התקנה ב-Sileo
+## Add in Sileo
 1. Sources → Edit → +  
-2. הוסף: `https://korel2000.github.io/omrirepo/`  
+2. Add: `https://korel2000.github.io/omrirepo/`  
 3. Refresh
 
-## הערות
-- חבילות **Localization** מחליפות קבצי שפה (בדרך כלל `en.lproj`) ולא יוצרות תיקיית עברית נפרדת.
-- אפליקציות מלאות שנארזו מ-IPA מומלץ להתקין דרך **TrollStore** אם יש קריסות.
-- אחרי התקנת תרגום: סגירה מלאה של האפליקציה / Respring לפי הצורך.
+## Notes
+- **Localization** packages replace language files (usually `en.lproj`) and do not create a separate Hebrew folder.
+- Full apps packaged from IPA may crash if installed via Sileo — prefer **TrollStore** when available.
+- After installing a translation: fully close the app / Respring if needed.
 
-## מפתח
+## Maintainer
 Omri Guez · Korel2000
