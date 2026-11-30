@@ -1,0 +1,91 @@
+{
+  "minVersion": "0.1",
+  "tintColor": "#FF2D55",
+  "tabs": [
+    {
+      "tabname": "עברית",
+      "views": [
+        {
+          "class": "DepictionHeaderView",
+          "title": "PhoneHub Hebrew Localization",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "תרגום מלא לעברית עבור PhoneHub",
+          "useBoldText": false
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "תרגום עברי להגדרות של טוויק **PhoneHub**.\n\nמותקן לתוך:\n`/var/jb/Library/PreferenceBundles/PhoneHubPrefs.bundle`\n\nכולל: Root, Localizable, AutoRedial, Chat, CallerID, SIMPicker, MoreFeatures.\n\n**שימוש:** התקן → Respring → הגדרות → PhoneHub",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "מחבר התרגום",
+          "text": "Omri Guez"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "גרסה",
+          "text": "1.0"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "קטגוריה",
+          "text": "Localization"
+        }
+      ],
+      "class": "DepictionStackView"
+    },
+    {
+      "tabname": "English",
+      "views": [
+        {
+          "class": "DepictionHeaderView",
+          "title": "PhoneHub Hebrew Localization",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "Full Hebrew translation for PhoneHub",
+          "useBoldText": false
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "Hebrew localization for the **PhoneHub** tweak preferences.\n\nInstalls into:\n`/var/jb/Library/PreferenceBundles/PhoneHubPrefs.bundle`\n\nIncludes: Root, Localizable, AutoRedial, Chat, CallerID, SIMPicker, MoreFeatures.\n\n**Usage:** Install → Respring → Settings → PhoneHub",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Translation Author",
+          "text": "Omri Guez"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Version",
+          "text": "1.0"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Section",
+          "text": "Localization"
+        }
+      ],
+      "class": "DepictionStackView"
+    }
+  ],
+  "class": "DepictionTabView"
+}
