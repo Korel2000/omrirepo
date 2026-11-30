@@ -2,8 +2,7 @@
 
 Personal jailbreak repository for Sileo / Zebra — Hebrew localizations, tweaks, and apps.
 
-**Source URL:**
-## מה יש בסורס## What's included
+**Source## What's included
 
 ### Localization
 Full Hebrew translation packs for various apps and tweaks.
