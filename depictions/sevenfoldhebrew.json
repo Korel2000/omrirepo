@@ -33,14 +33,14 @@
         },
         {
           "class": "DepictionImageView",
-          "URL": "https://korel2000.github.io/omrirepo/depictions/sevenfold_he_1.jpg",
+          "URL": "https://korel2000.github.io/omrirepo/depictions/IMG_7626.png",
           "width": 300,
           "height": 650,
           "cornerRadius": 12
         },
         {
           "class": "DepictionImageView",
-          "URL": "https://korel2000.github.io/omrirepo/depictions/sevenfold_he_2.jpg",
+          "URL": "https://korel2000.github.io/omrirepo/depictions/IMG_7627.png",
           "width": 300,
           "height": 650,
           "cornerRadius": 12
@@ -89,7 +89,7 @@
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "**What is Sevenfold?**\n\nAn app that keeps your sideloaded apps signed with your Apple ID (auto-sign, schedule, certificate sharing, and more).\n\n**How this translation works:**\n\nThe package replaces the **Arabic** language file (`ar.json`) with a Hebrew translation.\n\n**Required after install:**\n1. Open Sevenfold\n2. Open the **Language** menu (globe icon)\n3. Select **العربية / Arabic**\n4. The UI will appear in Hebrew\n\nWithout selecting Arabic, the Hebrew UI will not load.",
+          "markdown": "**What is Sevenfold?**\n\nKeeps sideloaded apps signed with your Apple ID (auto-sign, schedule, certificate sharing, and more).\n\n**How this translation works:**\n\nReplaces the **Arabic** language file (`ar.json`) with Hebrew.\n\n**Required after install:**\n1. Open Sevenfold\n2. Open **Language** (globe icon)\n3. Select **العربية / Arabic**\n4. UI appears in Hebrew\n\nWithout selecting Arabic, Hebrew will not load.",
           "useSpacing": true
         },
         {
@@ -102,14 +102,14 @@
         },
         {
           "class": "DepictionImageView",
-          "URL": "https://korel2000.github.io/omrirepo/depictions/sevenfold_he_1.jpg",
+          "URL": "https://korel2000.github.io/omrirepo/depictions/IMG_7626.png",
           "width": 300,
           "height": 650,
           "cornerRadius": 12
         },
         {
           "class": "DepictionImageView",
-          "URL": "https://korel2000.github.io/omrirepo/depictions/sevenfold_he_2.jpg",
+          "URL": "https://korel2000.github.io/omrirepo/depictions/IMG_7627.png",
           "width": 300,
           "height": 650,
           "cornerRadius": 12
