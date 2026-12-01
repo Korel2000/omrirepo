@@ -1,0 +1,91 @@
+{
+  "minVersion": "0.1",
+  "tintColor": "#AF52DE",
+  "tabs": [
+    {
+      "tabname": "עברית",
+      "views": [
+        {
+          "class": "DepictionHeaderView",
+          "title": "Sevenfold Hebrew Localization",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "תרגום עברי ל-Sevenfold (דרך שפת ערבית)",
+          "useBoldText": false
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "**חשוב מאוד:**\n\nהתרגום מחליף את קובץ השפה **הערבית** (`ar.json`).\n\nאחרי ההתקנה:\n1. פתח את **Sevenfold**\n2. לך ל־**שפה / Language**\n3. בחר **Arabic**\n\nרק אז הממשק יופיע **בעברית**.\n\n---\n\nSevenfold שומר על אפליקציות צד-שלישי חתומות עם Apple ID.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "מחבר התרגום",
+          "text": "Omri Guez"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "גרסה",
+          "text": "1.0"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "קטגוריה",
+          "text": "Localization"
+        }
+      ],
+      "class": "DepictionStackView"
+    },
+    {
+      "tabname": "English",
+      "views": [
+        {
+          "class": "DepictionHeaderView",
+          "title": "Sevenfold Hebrew Localization",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "Hebrew UI for Sevenfold (via Arabic language slot)",
+          "useBoldText": false
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "**Important:**\n\nThis pack replaces the **Arabic** language file (`ar.json`).\n\nAfter install:\n1. Open **Sevenfold**\n2. Go to **Language**\n3. Select **Arabic**\n\nOnly then will the UI appear in **Hebrew**.\n\n---\n\nSevenfold keeps sideloaded apps signed with your Apple ID.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Translation Author",
+          "text": "Omri Guez"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Version",
+          "text": "1.0"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Section",
+          "text": "Localization"
+        }
+      ],
+      "class": "DepictionStackView"
+    }
+  ],
+  "class": "DepictionTabView"
+}
