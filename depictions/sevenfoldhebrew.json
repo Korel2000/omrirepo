@@ -1,0 +1,145 @@
+{
+  "minVersion": "0.1",
+  "tintColor": "#AF52DE",
+  "tabs": [
+    {
+      "tabname": "עברית",
+      "views": [
+        {
+          "class": "DepictionHeaderView",
+          "title": "Sevenfold Hebrew Localization",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "תרגום מלא לעברית עבור Sevenfold",
+          "useBoldText": false
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "**מה זה Sevenfold?**\n\nאפליקציה לשמירה על חתימת אפליקציות צד-שלישי עם Apple ID (חתימה אוטומטית, תזמון, שיתוף אישורים ועוד).\n\n**איך התרגום עובד?**\n\nהחבילה מחליפה את קובץ השפה **הערבית** (`ar.json`) בתרגום עברי.\n\n**חובה אחרי ההתקנה:**\n1. פתח את Sevenfold\n2. היכנס לתפריט **שפה** (אייקון גלובוס)\n3. בחר **العربية / Arabic**\n4. הממשק יופיע בעברית\n\nבלי בחירת Arabic — התרגום לא יופעל.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionHeaderView",
+          "title": "צילומי מסך",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionImageView",
+          "URL": "https://korel2000.github.io/omrirepo/depictions/sevenfold_he_1.jpg",
+          "width": 300,
+          "height": 650,
+          "cornerRadius": 12
+        },
+        {
+          "class": "DepictionImageView",
+          "URL": "https://korel2000.github.io/omrirepo/depictions/sevenfold_he_2.jpg",
+          "width": 300,
+          "height": 650,
+          "cornerRadius": 12
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "מחבר התרגום",
+          "text": "Omri Guez"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "גרסה",
+          "text": "1.0"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "שיטת תרגום",
+          "text": "מחליף ar.json (ערבית → עברית)"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "קטגוריה",
+          "text": "Localization"
+        }
+      ],
+      "class": "DepictionStackView"
+    },
+    {
+      "tabname": "English",
+      "views": [
+        {
+          "class": "DepictionHeaderView",
+          "title": "Sevenfold Hebrew Localization",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "Full Hebrew translation for Sevenfold",
+          "useBoldText": false
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "**What is Sevenfold?**\n\nAn app that keeps your sideloaded apps signed with your Apple ID (auto-sign, schedule, certificate sharing, and more).\n\n**How this translation works:**\n\nThe package replaces the **Arabic** language file (`ar.json`) with a Hebrew translation.\n\n**Required after install:**\n1. Open Sevenfold\n2. Open the **Language** menu (globe icon)\n3. Select **العربية / Arabic**\n4. The UI will appear in Hebrew\n\nWithout selecting Arabic, the Hebrew UI will not load.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionHeaderView",
+          "title": "Screenshots",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionImageView",
+          "URL": "https://korel2000.github.io/omrirepo/depictions/sevenfold_he_1.jpg",
+          "width": 300,
+          "height": 650,
+          "cornerRadius": 12
+        },
+        {
+          "class": "DepictionImageView",
+          "URL": "https://korel2000.github.io/omrirepo/depictions/sevenfold_he_2.jpg",
+          "width": 300,
+          "height": 650,
+          "cornerRadius": 12
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Translation Author",
+          "text": "Omri Guez"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Version",
+          "text": "1.0"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Method",
+          "text": "Replaces ar.json (Arabic → Hebrew)"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Section",
+          "text": "Localization"
+        }
+      ],
+      "class": "DepictionStackView"
+    }
+  ],
+  "class": "DepictionTabView"
+}
