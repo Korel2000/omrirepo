@@ -1,0 +1,119 @@
+{
+  "minVersion": "0.1",
+  "tintColor": "#007AFF",
+  "tabs": [
+    {
+      "tabname": "עברית",
+      "views": [
+        {
+          "class": "DepictionHeaderView",
+          "title": "Horythia Hebrew Localization",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "תרגום מלא לעברית · טוויק של ichitaso",
+          "useBoldText": false
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "**מה זה Horythia?**\n\nטוויק שמשנה אוטומטית הגדרות מערכת **לפי אפליקציה**: ברגע שפותחים אפליקציה מסוימת — ההגדרות משתנות, וברגע שיוצאים ממנה — הן חוזרות לקדמותן. בלי Respring.\n\n**תכונות עיקריות (לכל אפליקציה בנפרד):**\n- Wi-Fi: הפעלה / כיבוי\n- נתונים סלולריים: הפעלה / כיבוי\n- שירותי מיקום: הפעלה / כיבוי\n- **זיוף מיקום** (מפה / מועדפים / קואורדינטות)\n- מצב טיסה\n- נא לא להפריע (DND)\n- מצב חיסכון בסוללה\n- Bluetooth: הפעלה / כיבוי\n- הפעלת VPN\n- ביטול נעילה אוטומטית\n- ביטול בהירות אוטומטית + רמת בהירות מותאמת\n- רמת עוצמת קול מותאמת\n- ביטול נעילת כיוון מסך\n- חסימת פרסומות\n- הסתרת Jailbreak (Dopamine)\n- החלפת שפה לפי אפליקציה\n- ייצוא / ייבוא הגדרות\n\n**הטוויק עצמו (בתשלום):**\nזמין ב־**Havoc**\n`https://havoc.app/package/horythia`\nמפתח: **ichitaso** · iOS 15+ · Rootless / Rootful / Roothide\n\n**חבילה זו:** תרגום עברי בלבד (Localization). מחליף את `Localizable.strings` בתוך `HorythiaController.bundle`.\n\n**שימוש:** התקן את Horythia מ-Havoc → התקן חבילת תרגום זו → Respring → הגדרות → Horythia",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "הורדת Horythia מ-Havoc",
+          "action": "https://havoc.app/package/horythia",
+          "openExternal": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "מפתח הטוויק",
+          "text": "ichitaso"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "מחבר התרגום",
+          "text": "Omri Guez"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "גרסת תרגום",
+          "text": "1.0"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "קטגוריה",
+          "text": "Localization"
+        }
+      ],
+      "class": "DepictionStackView"
+    },
+    {
+      "tabname": "English",
+      "views": [
+        {
+          "class": "DepictionHeaderView",
+          "title": "Horythia Hebrew Localization",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "Full Hebrew translation · tweak by ichitaso",
+          "useBoldText": false
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "**What is Horythia?**\n\nA tweak that automatically changes system settings **per app**: when you open a chosen app the settings switch on, and when you leave they restore. No Respring needed.\n\n**Main features (per app):**\n- Wi-Fi on/off\n- Cellular Data on/off\n- Location Services on/off\n- **Location spoofing** (map / favorites / coordinates)\n- Airplane Mode\n- Do Not Disturb\n- Low Power Mode\n- Bluetooth on/off\n- VPN on\n- Disable Auto-Lock\n- Disable Auto-Brightness + custom brightness\n- Custom volume level\n- Disable Orientation Lock\n- Ad blocking\n- Hide Jailbreak (Dopamine)\n- Per-app language switch\n- Export / import settings\n\n**The tweak itself (paid):**\nAvailable on **Havoc**\n`https://havoc.app/package/horythia`\nDeveloper: **ichitaso** · iOS 15+ · Rootless / Rootful / Roothide\n\n**This package:** Hebrew localization only. Replaces `Localizable.strings` inside `HorythiaController.bundle`.\n\n**Usage:** Install Horythia from Havoc → install this translation → Respring → Settings → Horythia",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Get Horythia on Havoc",
+          "action": "https://havoc.app/package/horythia",
+          "openExternal": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Tweak Author",
+          "text": "ichitaso"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Translation Author",
+          "text": "Omri Guez"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Localization Version",
+          "text": "1.0"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "Section",
+          "text": "Localization"
+        }
+      ],
+      "class": "DepictionStackView"
+    }
+  ],
+  "class": "DepictionTabView"
+}
