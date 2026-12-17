@@ -1,0 +1,115 @@
+{
+  "minVersion": "0.1",
+  "class": "DepictionTabView",
+  "tintColor": "#2D7FF9",
+  "tabs": [
+    {
+      "tabname": "פרטים",
+      "class": "DepictionStackView",
+      "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "תרגום אוטומטי של כל אפליקציה",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "OnlineTranslator מתרגם אונליין את הטקסט שמוצג באפליקציות שתבחר, לכל שפה שתרצה. בוחרים את האפליקציות מתוך רשימה עם חיפוש בהגדרות, ורק בהן הטוויק פועל.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "תכונות",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- 31 שפות יעד, ושדה לקוד שפה חופשי לכל שפה אחרת\n- בחירת אפליקציות מתוך רשימה עם חיפוש ואייקונים\n- שרת תרגום ראשי עם שרת גיבוי, איחוד בקשות ומטמון לשמירת תרגומים\n- מתרגם תוויות, כפתורים, תיבות טקסט וטקסט חיפוש\n- ממשק הגדרות בעברית, אנגלית, צרפתית, ספרדית, גרמנית, רוסית וערבית (לפי שפת המכשיר)",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "גרסה",
+          "text": "1.7.0"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "יוצר",
+          "text": "Omri Guez"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "דורש",
+          "text": "iOS 15+ ג'יילברייק rootless (Dopamine)"
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "חשוב לדעת",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- נדרש חיבור לאינטרנט.\n- הטקסט שמוצג באפליקציות שנבחרו נשלח לשרתי תרגום אונליין (Microsoft / Google).\n- לא פועל באפליקציות המערכת של אפל, ולא על טקסט שמצויר ב-SwiftUI או בספריות רינדור מותאמות.",
+          "useSpacing": true
+        }
+      ]
+    },
+    {
+      "tabname": "שינויים",
+      "class": "DepictionStackView",
+      "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.7.0",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- תרגום מהיר יותר: הבקשה הראשונה יוצאת אחרי 30ms, וחימום מראש של החיבור לשרת\n- עד 3 בקשות במקביל, קבוצות של עד 40 טקסטים\n- ניסיון חוזר מהיר אחרי כשל רשת קצר",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.6.0",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- \"נקה מטמון\" מנקה גם אפליקציות סגורות\n- דילוג על כתובות, מיילים, אזכורים ושמות טכניים\n- הגנה מהצפה בטקסט שמתחלף מהר\n- הערת פרטיות בהגדרות",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.5.0",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- ממשק ההגדרות ב-7 שפות",
+          "useSpacing": true
+        }
+      ]
+    }
+  ]
+}
