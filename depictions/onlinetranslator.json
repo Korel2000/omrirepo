@@ -38,7 +38,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "Version",
-          "text": "1.12.0"
+          "text": "1.12.1"
         },
         {
           "class": "DepictionTableTextView",
@@ -70,6 +70,20 @@
       "tabname": "Changes",
       "class": "DepictionStackView",
       "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.12.1",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Screen translation in games: text recognition now combines the accurate and the fast reader (stylized game fonts), at a higher resolution\n- Text in ALL CAPITALS (\"DISABLE ALL ADS\", \"BOUGHT\") is no longer mistaken for a person's name, so it gets translated\n- The diagnostic log lists every recognized and every skipped line",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
         {
           "class": "DepictionSubheaderView",
           "title": "1.12.0",
