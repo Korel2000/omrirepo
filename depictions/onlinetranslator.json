@@ -38,7 +38,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "Version",
-          "text": "1.12.2"
+          "text": "1.12.3"
         },
         {
           "class": "DepictionTableTextView",
@@ -70,6 +70,20 @@
       "tabname": "Changes",
       "class": "DepictionStackView",
       "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.12.3",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Diagnostics: with the diagnostic report on, a picture of the screen that was read is saved, with every recognized text block outlined and numbered, and the log lists each block's position and text",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
         {
           "class": "DepictionSubheaderView",
           "title": "1.12.2",
