@@ -4,18 +4,18 @@
   "tintColor": "#2D7FF9",
   "tabs": [
     {
-      "tabname": "פרטים",
+      "tabname": "Details",
       "class": "DepictionStackView",
       "views": [
         {
           "class": "DepictionSubheaderView",
-          "title": "תרגום אוטומטי של כל אפליקציה",
+          "title": "Automatic translation for any app",
           "useBoldText": true,
           "useBottomMargin": false
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "OnlineTranslator מתרגם אונליין את הטקסט שמוצג באפליקציות שתבחר, לכל שפה שתרצה. בוחרים את האפליקציות מתוך רשימה עם חיפוש בהגדרות, ורק בהן הטוויק פועל.",
+          "markdown": "OnlineTranslator translates the text shown in the apps you choose, online, into any language you want. You pick the apps from a searchable list in the settings, and the tweak only runs in those apps.",
           "useSpacing": true
         },
         {
@@ -23,13 +23,13 @@
         },
         {
           "class": "DepictionSubheaderView",
-          "title": "תכונות",
+          "title": "Features",
           "useBoldText": true,
           "useBottomMargin": false
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "- 31 שפות יעד, ושדה לקוד שפה חופשי לכל שפה אחרת\n- בחירת אפליקציות מתוך רשימה עם חיפוש ואייקונים\n- שרת תרגום ראשי עם שרת גיבוי, איחוד בקשות ומטמון לשמירת תרגומים\n- מתרגם תוויות, כפתורים, תיבות טקסט וטקסט חיפוש\n- ממשק הגדרות בעברית, אנגלית, צרפתית, ספרדית, גרמנית, רוסית וערבית (לפי שפת המכשיר)\n- תרגום מסך (אופציונלי): כפתור צף שמתרגם גם טקסט בתוך תמונות ובמשחקים, באמצעות זיהוי טקסט במכשיר\n- אפשרות לא לתרגם שמות של אנשים, כשכל שאר הטקסט, כולל תפריטים וכפתורים, ממשיך להיות מתורגם\n- תרגום מסך אוטומטי (ניסיוני) לאפליקציות שמציירות טקסט בעצמן, כמו דיסקורד ותגובות באינסטגרם ופייסבוק",
+          "markdown": "- 31 target languages, plus a free field for any other language code\n- Choose apps from a searchable list with icons\n- Main translation server with a backup server, request batching and a cache that remembers translations\n- Translates labels, buttons, text boxes and search text\n- Settings available in Hebrew, English, French, Spanish, German, Russian and Arabic, with a language picker\n- Screen translation (optional): a floating button that also translates text inside images and games, using on-device text recognition\n- Option to leave people's names untranslated, while menus, buttons and all other text are still translated\n- Automatic screen translation (experimental) for apps that draw their own text, such as Discord and Instagram or Facebook comments",
           "useSpacing": true
         },
         {
@@ -37,39 +37,81 @@
         },
         {
           "class": "DepictionTableTextView",
-          "title": "גרסה",
+          "title": "Version",
           "text": "1.11.3"
         },
         {
           "class": "DepictionTableTextView",
-          "title": "יוצר",
+          "title": "Author",
           "text": "Omri Guez"
         },
         {
           "class": "DepictionTableTextView",
-          "title": "דורש",
-          "text": "iOS 15+ ג'יילברייק rootless (Dopamine)"
+          "title": "Requires",
+          "text": "iOS 15+, rootless jailbreak (Dopamine)"
         },
         {
           "class": "DepictionSeparatorView"
         },
         {
           "class": "DepictionSubheaderView",
-          "title": "חשוב לדעת",
+          "title": "Good to know",
           "useBoldText": true,
           "useBottomMargin": false
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "- נדרש חיבור לאינטרנט.\n- הטקסט שמוצג באפליקציות שנבחרו נשלח לשרתי תרגום אונליין (Microsoft / Google).\n- לא פועל באפליקציות המערכת של אפל, ולא על טקסט שמצויר ב-SwiftUI או בספריות רינדור מותאמות.",
+          "markdown": "- An internet connection is required.\n- Text shown in the selected apps is sent to online translation servers (Microsoft / Google).\n- It does not work in Apple's system apps, or on text drawn with SwiftUI or custom rendering libraries.\n- Tip: tap the translate button at the top of this page in Sileo to read this description in your own language.",
           "useSpacing": true
         }
       ]
     },
     {
-      "tabname": "שינויים",
+      "tabname": "Changes",
       "class": "DepictionStackView",
       "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.11.3",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Screen capture: a third way to capture the screen (through the render server) for games, video and Metal views\n- The diagnostic log now shows the brightness range of every capture",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.11.2",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Fix: when the system's text recognition failed inside an app, \"No text found\" was shown. The tweak now tries 3 ways of reading the screen, and shows a real error with a code if all of them fail",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.11.1",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Diagnostics mode writes a detailed step-by-step log of screen translation",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
         {
           "class": "DepictionSubheaderView",
           "title": "1.11.0",
@@ -78,7 +120,7 @@
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "- לוגו חדש\n- חדש (ניסיוני): תרגום אוטומטי של טקסט על המסך, לאפליקציות שמציירות טקסט בעצמן\n- תיקון: הודעות מדויקות בכפתור תרגום המסך",
+          "markdown": "- New logo\n- New (experimental): automatic translation of on-screen text, for apps that draw their own text\n- Fix: accurate messages on the screen translation button",
           "useSpacing": true
         },
         {
@@ -92,7 +134,7 @@
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "- הטוויק נטען רק באפליקציות שבחרת\n- הגנה מקריסות חוזרות: כיבוי עצמי ל-24 שעות אחרי 3 קריסות ברציפות, וכפתור הפעלה מחדש בהגדרות\n- תרגום לעברית וערבית מיושר לימין\n- כפתור \"בדוק חיבור לשרת התרגום\" בהגדרות",
+          "markdown": "- The tweak loads only in the apps you selected\n- Crash protection: turns itself off for 24 hours after 3 crashes in a row, with a re-enable button in the settings\n- Hebrew and Arabic translations are right-aligned\n- \"Test connection to the translation server\" button in the settings",
           "useSpacing": true
         },
         {
@@ -106,7 +148,7 @@
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "- בורר שפת ממשק בהגדרות\n- בלי חלון קופץ אחרי \"נקה מטמון\": מחיקה בלחיצה שנייה והודעה בתוך הכפתור\n- שורות הגרסה והיוצר ב\"אודות\" מציגות ערך",
+          "markdown": "- Interface language picker in the settings\n- No pop-up after \"Clear cache\": press twice to clear, and the message appears inside the button\n- The version and author rows in \"About\" show their values",
           "useSpacing": true
         },
         {
@@ -120,7 +162,7 @@
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "- חדש: \"אל תתרגם שמות של אנשים\" (פעיל כברירת מחדל). שמות ושמות משתמש נשארים כמו שהם, ותפריטים, כפתורים וכל שאר הטקסט ממשיכים להיות מתורגמים",
+          "markdown": "- New: \"Don't translate people's names\" (on by default). Names and usernames stay as they are, while menus, buttons and all other text are still translated",
           "useSpacing": true
         },
         {
@@ -134,7 +176,7 @@
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "- חדש: תרגום מסך. כפתור צף (כבוי כברירת מחדל) שמתרגם את כל הטקסט שעל המסך, כולל טקסט בתוך תמונות ובמשחקים",
+          "markdown": "- New: screen translation. A floating button (off by default) that translates all the text on the screen, including text inside images and games",
           "useSpacing": true
         },
         {
@@ -148,7 +190,7 @@
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "- תיקון: שינוי שפת היעד נקלט עכשיו בוודאות\n- זיהוי שפה מקומי: טקסט שכבר כתוב בשפת היעד לא נשלח לשרת",
+          "markdown": "- Fix: changing the target language is now picked up reliably\n- On-device language detection: text already in the target language is not sent to the server",
           "useSpacing": true
         },
         {
@@ -162,7 +204,7 @@
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "- תרגום מהיר יותר: הבקשה הראשונה יוצאת אחרי 30ms, וחימום מראש של החיבור לשרת\n- עד 3 בקשות במקביל, קבוצות של עד 40 טקסטים\n- ניסיון חוזר מהיר אחרי כשל רשת קצר",
+          "markdown": "- Faster translation: the first request goes out after 30 ms, and the server connection is warmed up in advance\n- Up to 3 parallel requests, in batches of up to 40 texts\n- Quick retry after a short network failure",
           "useSpacing": true
         },
         {
@@ -176,7 +218,7 @@
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "- \"נקה מטמון\" מנקה גם אפליקציות סגורות\n- דילוג על כתובות, מיילים, אזכורים ושמות טכניים\n- הגנה מהצפה בטקסט שמתחלף מהר\n- הערת פרטיות בהגדרות",
+          "markdown": "- \"Clear cache\" also clears closed apps\n- Skips URLs, emails, mentions and technical names\n- Protection against text that changes very quickly\n- Privacy note in the settings",
           "useSpacing": true
         },
         {
@@ -190,7 +232,7 @@
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "- ממשק ההגדרות ב-7 שפות",
+          "markdown": "- Settings interface in 7 languages",
           "useSpacing": true
         }
       ]
