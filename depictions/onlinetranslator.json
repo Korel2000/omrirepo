@@ -38,7 +38,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "Version",
-          "text": "1.12.7"
+          "text": "1.12.8"
         },
         {
           "class": "DepictionTableTextView",
@@ -70,6 +70,20 @@
       "tabname": "Changes",
       "class": "DepictionStackView",
       "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.12.8",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Screen translation: the translation label follows the target language's text direction, so dates and numbers are ordered correctly\n- Game values such as \"lvl 11\", \"40s\", \"1m13s\", \"4.64B\" and \"x2\" are no longer translated\n- An extra high-contrast text recognition pass for text close in colour to its background",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
         {
           "class": "DepictionSubheaderView",
           "title": "1.12.7",
