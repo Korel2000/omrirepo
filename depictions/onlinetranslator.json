@@ -29,7 +29,7 @@
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "- 31 שפות יעד, ושדה לקוד שפה חופשי לכל שפה אחרת\n- בחירת אפליקציות מתוך רשימה עם חיפוש ואייקונים\n- שרת תרגום ראשי עם שרת גיבוי, איחוד בקשות ומטמון לשמירת תרגומים\n- מתרגם תוויות, כפתורים, תיבות טקסט וטקסט חיפוש\n- ממשק הגדרות בעברית, אנגלית, צרפתית, ספרדית, גרמנית, רוסית וערבית (לפי שפת המכשיר)",
+          "markdown": "- 31 שפות יעד, ושדה לקוד שפה חופשי לכל שפה אחרת\n- בחירת אפליקציות מתוך רשימה עם חיפוש ואייקונים\n- שרת תרגום ראשי עם שרת גיבוי, איחוד בקשות ומטמון לשמירת תרגומים\n- מתרגם תוויות, כפתורים, תיבות טקסט וטקסט חיפוש\n- ממשק הגדרות בעברית, אנגלית, צרפתית, ספרדית, גרמנית, רוסית וערבית (לפי שפת המכשיר)\n- תרגום מסך (אופציונלי): כפתור צף שמתרגם גם טקסט בתוך תמונות ובמשחקים, באמצעות זיהוי טקסט במכשיר\n- אפשרות לא לתרגם שמות של אנשים, כשכל שאר הטקסט, כולל תפריטים וכפתורים, ממשיך להיות מתורגם\n- תרגום מסך אוטומטי (ניסיוני) לאפליקציות שמציירות טקסט בעצמן, כמו דיסקורד ותגובות באינסטגרם ופייסבוק",
           "useSpacing": true
         },
         {
@@ -38,7 +38,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "גרסה",
-          "text": "1.7.0"
+          "text": "1.11.3"
         },
         {
           "class": "DepictionTableTextView",
@@ -70,6 +70,90 @@
       "tabname": "שינויים",
       "class": "DepictionStackView",
       "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.11.0",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- לוגו חדש\n- חדש (ניסיוני): תרגום אוטומטי של טקסט על המסך, לאפליקציות שמציירות טקסט בעצמן\n- תיקון: הודעות מדויקות בכפתור תרגום המסך",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.10.0",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- הטוויק נטען רק באפליקציות שבחרת\n- הגנה מקריסות חוזרות: כיבוי עצמי ל-24 שעות אחרי 3 קריסות ברציפות, וכפתור הפעלה מחדש בהגדרות\n- תרגום לעברית וערבית מיושר לימין\n- כפתור \"בדוק חיבור לשרת התרגום\" בהגדרות",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.9.2",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- בורר שפת ממשק בהגדרות\n- בלי חלון קופץ אחרי \"נקה מטמון\": מחיקה בלחיצה שנייה והודעה בתוך הכפתור\n- שורות הגרסה והיוצר ב\"אודות\" מציגות ערך",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.9.1",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- חדש: \"אל תתרגם שמות של אנשים\" (פעיל כברירת מחדל). שמות ושמות משתמש נשארים כמו שהם, ותפריטים, כפתורים וכל שאר הטקסט ממשיכים להיות מתורגמים",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.8.0",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- חדש: תרגום מסך. כפתור צף (כבוי כברירת מחדל) שמתרגם את כל הטקסט שעל המסך, כולל טקסט בתוך תמונות ובמשחקים",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.7.1",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- תיקון: שינוי שפת היעד נקלט עכשיו בוודאות\n- זיהוי שפה מקומי: טקסט שכבר כתוב בשפת היעד לא נשלח לשרת",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
         {
           "class": "DepictionSubheaderView",
           "title": "1.7.0",
