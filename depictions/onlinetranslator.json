@@ -38,7 +38,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "Version",
-          "text": "1.12.6"
+          "text": "1.12.7"
         },
         {
           "class": "DepictionTableTextView",
@@ -70,6 +70,20 @@
       "tabname": "Changes",
       "class": "DepictionStackView",
       "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.12.7",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- 6 new interface languages: Italian, Portuguese, Turkish, Chinese (Simplified), Japanese and Ukrainian (13 in total)\n- Fix: the country flags were missing in the language lists",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
         {
           "class": "DepictionSubheaderView",
           "title": "1.12.6",
