@@ -38,7 +38,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "Version",
-          "text": "1.12.8"
+          "text": "1.12.10"
         },
         {
           "class": "DepictionTableTextView",
@@ -70,6 +70,20 @@
       "tabname": "Changes",
       "class": "DepictionStackView",
       "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.12.10",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Fix: when the Microsoft translation server failed, the Google fallback translated only 5 texts per screen. It now translates up to 60 in parallel, so the whole screen is translated\n- Screen translation retries texts that failed instead of leaving them untranslated\n- Auto-translate tries again when the first screenshot is blank\n- Copyright notice (© 2026 Omri Guez) and license\n- 1.12.9: failed translations are retried",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
         {
           "class": "DepictionSubheaderView",
           "title": "1.12.8",
