@@ -38,7 +38,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "Version",
-          "text": "1.13.6"
+          "text": "1.13.8"
         },
         {
           "class": "DepictionTableTextView",
@@ -70,6 +70,19 @@
       "tabname": "Changes",
       "class": "DepictionStackView",
       "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.13.8",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- SwiftUI apps (e.g. MEGA) draw their own text, so UIKit translation never saw it. The tweak now detects them and switches on automatic screen translation (OCR) when the screen button is on\n- ALL-CAPS words (LUCK, PRICE...) are sent in lower case so they actually get translated\n- Translation cache is kept on disk (up to 12,000 sentences), so nothing is translated twice"
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
         {
           "class": "DepictionSubheaderView",
           "title": "1.13.6",
