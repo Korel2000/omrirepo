@@ -7,7 +7,7 @@
 #import "Match.h"
 
 #define kSignalWindow 6.0   // s between the prompt's text being laid out and its screen appearing
-#define kMaxCloses    4     // close attempts per detection
+#define kMaxScans     8     // view scans per screen when there is no text signal
 
 static void NMUScheduleChecks(void);
 
@@ -74,13 +74,14 @@ static void NMUClearSignal(void) {
 #pragma mark - Finding the screen
 
 static const void *kAppearKey = &kAppearKey;
+static const void *kScanKey = &kScanKey;
 
 static unsigned NMUScan(UIView *root) {
     unsigned mask = 0;
     NSMutableArray<UIView *> *queue = [NSMutableArray arrayWithObject:root];
     for (NSUInteger i = 0; i < queue.count && i < 1500; i++) {
         UIView *v = queue[i];
-        if (v.hidden || v.alpha < 0.01) continue;
+        if (i && (v.hidden || v.alpha < 0.01)) continue;   // the root may be hidden by us
         if ([v isKindOfClass:[UILabel class]]) mask |= NMUClassify((__bridge CFStringRef)((UILabel *)v).text);
         else if ([v isKindOfClass:[UITextView class]]) mask |= NMUClassify((__bridge CFStringRef)((UITextView *)v).text);
         id label = v.accessibilityLabel;
@@ -141,8 +142,37 @@ static BOOL NMUAppearedNear(UIViewController *vc, CFTimeInterval t) {
 
 #pragma mark - Closing it
 
-static int gCloses;
-static CFTimeInterval gLastClose;
+static BOOL gStopped;          // it kept coming back: leave it on screen until the app restarts
+static __weak UIView *gVeiled;
+
+static void NMUUnveil(void) {
+    gVeiled.alpha = 1;
+    gVeiled = nil;
+}
+
+// Keeps the prompt invisible while it is being presented, so it does not flash.
+static void NMUVeil(UIViewController *vc) {
+    CFTimeInterval sig = NMUSignalTime();
+    if (gStopped || !sig || CACurrentMediaTime() - sig > kSignalWindow) return;
+    UIViewController *modal = NMUModalRoot(vc);
+    if (!modal.isBeingPresented || !modal.viewIfLoaded || modal.view == gVeiled || modal.view.alpha < 1) return;
+    NMUUnveil();
+    gVeiled = modal.view;
+    modal.view.alpha = 0;
+    __weak UIView *v = modal.view;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        if (v && v == gVeiled) NMUUnveil();     // never leave a screen invisible
+    });
+}
+
+// Hiding a window is safe only if another one with content stays visible.
+static BOOL NMUCanHide(UIWindow *w) {
+    if (w.windowLevel > UIWindowLevelNormal) return YES;
+    for (UIWindow *o in w.windowScene.windows)
+        if (o != w && !o.hidden && o.rootViewController && o.windowLevel == UIWindowLevelNormal &&
+            CGRectEqualToRect(o.bounds, w.bounds)) return !w.isKeyWindow;
+    return NO;
+}
 
 // YES when something was done or logged for this window.
 static BOOL NMUCheckWindow(UIWindow *w) {
@@ -152,6 +182,14 @@ static BOOL NMUCheckWindow(UIWindow *w) {
     UINavigationController *nav = NMUPushedIn(top);
     if (modal.isBeingPresented || modal.isBeingDismissed || top.transitionCoordinator) return NO;  // next check
 
+    CFTimeInterval recent = NMUSignalTime();
+    BOOL signalled = recent && CACurrentMediaTime() - recent <= kSignalWindow;
+    if (!signalled) {
+        // Keep ordinary browsing cheap: only opened screens, a few times each.
+        int scans = [objc_getAssociatedObject(top, kScanKey) intValue];
+        if ((!modal && !nav) || scans >= kMaxScans) return NO;
+        objc_setAssociatedObject(top, kScanKey, @(scans + 1), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
     BOOL seen = nmu_is_prompt(NMUScan(modal ? modal.view : top.view));
     if (!seen) {
         // Custom-drawn text: trust the signal only for a screen that opened together with it.
@@ -161,11 +199,12 @@ static BOOL NMUCheckWindow(UIWindow *w) {
         if (!NMUAppearedNear(nav ? nav.topViewController : modal, sig)) return NO;
     }
 
-    CFTimeInterval now = CACurrentMediaTime();
-    if (now - gLastClose > 10) gCloses = 0;
-    if (gCloses >= kMaxCloses) return YES;
-    gCloses++;
-    gLastClose = now;
+    if (!nmu_allow_close(CACurrentMediaTime())) {
+        gStopped = YES;
+        NMUUnveil();
+        NMULog(@"STOPPED: the screen keeps coming back, probably mandatory");
+        return YES;
+    }
 
     NSString *how;
     UIControl *close = nil;
@@ -178,11 +217,12 @@ static BOOL NMUCheckWindow(UIWindow *w) {
     } else if ((close = NMUCloseButton(top.view))) {
         how = @"close button";
         [close sendActionsForControlEvents:UIControlEventTouchUpInside];
-    } else if (!w.isKeyWindow || w.windowLevel > UIWindowLevelNormal) {
+    } else if (NMUCanHide(w)) {
         how = @"hide window";
         w.hidden = YES;
     } else {
         how = @"NOT CLOSED";
+        NMUUnveil();
     }
     NMULog([NSString stringWithFormat:@"%@ via %@ | top=%@ modal=%@ nav=%@ window=%@ iOS=%@ app=%@",
             how, seen ? @"view text" : @"text signal",
@@ -194,6 +234,7 @@ static BOOL NMUCheckWindow(UIWindow *w) {
 }
 
 static void NMUCheck(void) {
+    if (gStopped) return;
     for (UIScene *s in UIApplication.sharedApplication.connectedScenes) {
         if (![s isKindOfClass:[UIWindowScene class]]) continue;
         for (UIWindow *w in ((UIWindowScene *)s).windows.reverseObjectEnumerator)
@@ -202,6 +243,7 @@ static void NMUCheck(void) {
 }
 
 static void NMUScheduleChecks(void) {           // main thread
+    if (gStopped) return;
     static NSUInteger generation;
     NSUInteger mine = ++generation;
     const double delays[] = { 0, 0.1, 0.3, 0.7, 1.5, 3.0 };
@@ -214,6 +256,10 @@ static void NMUScheduleChecks(void) {           // main thread
 #pragma mark - Hooks
 
 %hook UIViewController
+- (void)viewWillAppear:(BOOL)animated {
+    %orig;
+    NMUVeil(self);
+}
 - (void)viewDidAppear:(BOOL)animated {
     %orig;
     objc_setAssociatedObject(self, kAppearKey, @(CACurrentMediaTime()), OBJC_ASSOCIATION_RETAIN_NONATOMIC);

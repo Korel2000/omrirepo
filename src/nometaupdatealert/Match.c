@@ -29,6 +29,12 @@ unsigned nmu_classify(const uint16_t *s, size_t len) {
     }
     if (n && b[n - 1] == ' ') n--;
     b[n] = 0;
+    for (char *p = b; (p = strstr(p, "ipad")); ) {      // the iPad wording, as "iphone"
+        if (n + 2 > NMU_MAX_LEN) break;
+        memmove(p + 6, p + 4, n - (size_t)(p - b) - 4 + 1);
+        memcpy(p, "iphone", 6);
+        n += 2; p += 6;
+    }
     for (size_t i = 0; i < sizeof kParts / sizeof *kParts; i++) {
         size_t l = strlen(kParts[i].text);
         if ((kParts[i].prefix ? n >= l : n == l) && !memcmp(b, kParts[i].text, l))
@@ -39,4 +45,12 @@ unsigned nmu_classify(const uint16_t *s, size_t len) {
 
 int nmu_is_prompt(unsigned mask) {
     return (mask & NMU_TITLE) && __builtin_popcount(mask & ~NMU_TITLE) >= 2;
+}
+
+int nmu_allow_close(double now) {
+    static double t[3] = { -1e9, -1e9, -1e9 };
+    static unsigned i;
+    if (now - t[i % 3] < 60) return 0;                  // the oldest of the last three
+    t[i++ % 3] = now;
+    return 1;
 }

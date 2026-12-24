@@ -1,0 +1,58 @@
+{
+  "minVersion": "0.1",
+  "class": "DepictionTabView",
+  "tintColor": "#A78BFA",
+  "tabs": [
+    {
+      "tabname": "Details",
+      "class": "DepictionStackView",
+      "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "Hebrew translation for Mindful Slumber: Dream Yoga",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "Copies the Hebrew strings into the Mindful Slumber app and registers the Hebrew locale.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Mindful Slumber on the App Store",
+          "action": "https://apps.apple.com/il/app/mindful-slumber-dream-yoga/id6478123924?l=he",
+          "openExternal": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "Credits",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "Translation by Omri Guez.",
+          "useSpacing": true
+        }
+      ]
+    },
+    {
+      "tabname": "Info",
+      "class": "DepictionStackView",
+      "views": [
+        {
+          "class": "DepictionTableTextView",
+          "title": "Version",
+          "text": "1.2"
+        }
+      ]
+    }
+  ]
+}

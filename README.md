@@ -1,8 +1,10 @@
- # Omri's Repository
+# Omri's Repository
 
 Personal jailbreak repository for Sileo / Zebra — Hebrew localizations, tweaks, and apps.
 
-**Source## What's included
+**Source:** https://korel2000.github.io/omrirepo/
+
+## What's included
 
 ### Localization
 Full Hebrew translation packs for various apps and tweaks.
@@ -22,3 +24,12 @@ Ready-to-install tweaks and apps via Sileo (some are recommended to install thro
 
 ## Maintainer
 Omri Guez · Korel2000
+
+## Repository layout
+- `debs/` – rootless packages (current version only; older ones are in the git history)
+- `debs-rootful/` – rootful packages
+- `depictions/`, `icons/` – Sileo package pages and icons
+- `src/` – source code of the tweaks
+- `tools/build_site.py` – rebuilds the package list in `index.html`
+
+The package index and the website list are generated automatically on every push to `main`.

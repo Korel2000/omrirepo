@@ -1,24 +1,11 @@
 #!/bin/bash
-# Regenerates the Packages file (and compressed variants) from everything
-# inside the debs/ folder. Run this locally on Linux (or WSL) after adding
-# new .deb files, then commit and push.
-#
-# Requires: dpkg-dev (apt-get install dpkg-dev)
-
+# Rebuilds the package index and the website list locally.
+# GitHub Actions does the same on every push, so this is only for testing.
+# Requires: dpkg-dev, python3
 set -e
-
 cd "$(dirname "$0")"
-
-if ! command -v dpkg-scanpackages &> /dev/null; then
-  echo "dpkg-scanpackages not found. Install it with: sudo apt-get install dpkg-dev"
-    exit 1
-    fi
-
-    dpkg-scanpackages debs /dev/null > Packages
-    dpkg-scanpackages debs-rootful /dev/null >> Packages
-    gzip -k -f Packages
-    bzip2 -k -f Packages
-
-    echo "Done. Packages, Packages.gz and Packages.bz2 updated."
-    echo "Now commit and push (or let the GitHub Action do it automatically)."
-    
+dpkg-scanpackages debs /dev/null > Packages
+dpkg-scanpackages debs-rootful /dev/null >> Packages
+gzip -k -f Packages
+bzip2 -k -f Packages
+python3 tools/build_site.py
