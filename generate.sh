@@ -15,6 +15,7 @@ if ! command -v dpkg-scanpackages &> /dev/null; then
     fi
 
     dpkg-scanpackages debs /dev/null > Packages
+    dpkg-scanpackages debs-rootful /dev/null >> Packages
     gzip -k -f Packages
     bzip2 -k -f Packages
 

@@ -3,6 +3,6 @@ Label: Omri's Repository
 Suite: stable
 Version: 1.0
 Codename: ios
-Architectures: iphoneos-arm64
+Architectures: iphoneos-arm64 iphoneos-arm
 Components: main
 Description: Personal jailbreak tweak repository

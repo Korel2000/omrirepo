@@ -23,6 +23,7 @@ jobs:
       - name: Generate Packages file
         run: |
           dpkg-scanpackages debs /dev/null > Packages
+          dpkg-scanpackages debs-rootful /dev/null >> Packages
           gzip -k -f Packages
           bzip2 -k -f Packages
 
