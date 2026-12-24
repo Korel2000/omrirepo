@@ -30,6 +30,7 @@ Omri Guez · Korel2000
 - `debs-rootful/` – rootful packages
 - `depictions/`, `icons/` – Sileo package pages and icons
 - `src/` – source code of the tweaks
+- `tools/downloads.py` – download counts, from the files in the `packages` release (do not delete it)
 - `tools/build_site.py` – rebuilds the package list in `index.html`
 
 The package index and the website list are generated automatically on every push to `main`.

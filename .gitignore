@@ -3,3 +3,5 @@ Packages.gz
 Packages.bz2
 packages/
 .theos/
+downloads.json
+depictions/auto/
