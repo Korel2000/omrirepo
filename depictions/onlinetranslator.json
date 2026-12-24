@@ -38,7 +38,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "Version",
-          "text": "1.13.12"
+          "text": "1.13.13"
         },
         {
           "class": "DepictionTableTextView",
@@ -70,6 +70,19 @@
       "tabname": "Changes",
       "class": "DepictionStackView",
       "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.13.13",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Restored the icons next to the rows in the settings (lost in 1.13.9)."
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
         {
           "class": "DepictionSubheaderView",
           "title": "1.13.12",
