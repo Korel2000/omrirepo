@@ -4,12 +4,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  schedule:
-    - cron: '23 */3 * * *'   # refresh the download counts
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -30,15 +24,6 @@ jobs:
         run: |
           dpkg-scanpackages debs /dev/null > Packages
           dpkg-scanpackages debs-rootful /dev/null >> Packages
-
-      - name: Count downloads
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 tools/downloads.py
-
-      - name: Compress Packages
-        run: |
           gzip -k -f Packages
           bzip2 -k -f Packages
 
