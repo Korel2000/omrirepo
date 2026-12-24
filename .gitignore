@@ -3,3 +3,8 @@ Packages.gz
 Packages.bz2
 packages/
 .theos/
+index.html
+p/
+depictions/auto/
+sileo-featured.json
+__pycache__/

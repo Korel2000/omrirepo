@@ -20,15 +20,13 @@ jobs:
       - name: Install dpkg-dev
         run: sudo apt-get update && sudo apt-get install -y dpkg-dev
 
-      - name: Generate Packages file
+      - name: Generate Packages file and website
         run: |
           dpkg-scanpackages debs /dev/null > Packages
           dpkg-scanpackages debs-rootful /dev/null >> Packages
+          python3 tools/build_site.py
           gzip -k -f Packages
           bzip2 -k -f Packages
-
-      - name: Update website package list
-        run: python3 tools/build_site.py
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

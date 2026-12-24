@@ -28,8 +28,10 @@ Omri Guez · Korel2000
 ## Repository layout
 - `debs/` – rootless packages (current version only; older ones are in the git history)
 - `debs-rootful/` – rootful packages
-- `depictions/`, `icons/` – Sileo package pages and icons
+- `depictions/`, `icons/`, `banners/` – Sileo package pages and icons
 - `src/` – source code of the tweaks
-- `tools/build_site.py` – rebuilds the package list in `index.html`
+- `tools/build_site.py` – completes the package index and builds the website
+- `tools/catalog.py` – texts for the website, in Hebrew and English (optional for new packages)
+- `tools/draw_icons.py` – draws icons for packages that have none
 
 The package index and the website list are generated automatically on every push to `main`.

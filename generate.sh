@@ -6,6 +6,6 @@ set -e
 cd "$(dirname "$0")"
 dpkg-scanpackages debs /dev/null > Packages
 dpkg-scanpackages debs-rootful /dev/null >> Packages
+python3 tools/build_site.py
 gzip -k -f Packages
 bzip2 -k -f Packages
-python3 tools/build_site.py
