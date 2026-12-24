@@ -38,7 +38,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "Version",
-          "text": "1.13.10"
+          "text": "1.13.11"
         },
         {
           "class": "DepictionTableTextView",
@@ -70,6 +70,19 @@
       "tabname": "Changes",
       "class": "DepictionStackView",
       "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.13.11",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Fix: in automatic screen translation (MEGA, Discord), if the screen moved while the text was being translated, labels were drawn in the wrong place. The tweak now checks the screen has not changed before drawing, and reads it again if it has"
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
         {
           "class": "DepictionSubheaderView",
           "title": "1.13.10",
