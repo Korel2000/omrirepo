@@ -1,0 +1,83 @@
+{
+  "minVersion": "0.1",
+  "class": "DepictionTabView",
+  "tintColor": "#7A2FC4",
+  "tabs": [
+    {
+      "tabname": "Details",
+      "class": "DepictionStackView",
+      "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "A Yahoo inbox without ads",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "Blocks the ads that the Yahoo Mail app shows in your inbox. No settings: install it, then close and reopen Yahoo Mail.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "Please note",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- This is an early version. Please report ads that still appear.\n- An empty row may stay where an ad used to be.\n- It does not block promotional emails that senders mail to you.\n- It blocks ad servers only, not the servers for mail, sync and sign-in.\n- If Yahoo Mail misbehaves, turn the tweak off for Yahoo Mail in Choicy or remove it.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "Compatibility",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "Rootless jailbreaks. Built for iOS 14 and later.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "Credits",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "Omri Guez\n\nAd server list based on the public block lists of [AdGuard](https://github.com/AdguardTeam/AdguardFilters) and [StevenBlack](https://github.com/StevenBlack/hosts).",
+          "useSpacing": true
+        }
+      ]
+    },
+    {
+      "tabname": "Changelog",
+      "class": "DepictionStackView",
+      "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.0.0",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- First release",
+          "useSpacing": true
+        }
+      ]
+    }
+  ]
+}
