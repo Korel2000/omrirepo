@@ -43,6 +43,7 @@ def page(title, description, image, body, up, path=""):
 {body}
 <footer><div class="wrap">
 {both("Maintained by Omri Guez. Every package belongs to its author.", "מתוחזק על ידי עומרי גואז. כל חבילה שייכת ליוצר שלה.", "p")}
+{both('© Omri Guez. Do not upload his tweaks and translations to another repository without written permission. <a href="https://github.com/Korel2000/omrirepo/blob/main/COPYRIGHT.md">Copyright notice</a>', '© עומרי גואז. אין להעלות את הטוויקים והתרגומים שלו לסורס אחר בלי אישור בכתב. <a href="https://github.com/Korel2000/omrirepo/blob/main/COPYRIGHT.md">הודעת זכויות יוצרים</a>', "p")}
 <p><a href="https://github.com/Korel2000/omrirepo">GitHub</a></p>
 </div></footer>
 <script src="{up}assets/site.js"></script>

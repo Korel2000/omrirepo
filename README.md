@@ -25,6 +25,9 @@ Ready-to-install tweaks and apps via Sileo (some are recommended to install thro
 ## Maintainer
 Omri Guez · Korel2000
 
+## Copyright
+© Omri Guez. Do not upload his tweaks and translations to another repository without written permission. See [COPYRIGHT.md](COPYRIGHT.md).
+
 ## Repository layout
 - `debs/` – rootless packages (older versions are in the git history)
 - `debs-rootful/` – rootful packages
