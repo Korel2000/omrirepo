@@ -19,6 +19,29 @@
           "useSpacing": true
         },
         {
+          "class": "DepictionScreenshotsView",
+          "itemCornerRadius": 12,
+          "itemSize": "{160, 346}",
+          "screenshots": [
+            {
+              "url": "https://raw.githubusercontent.com/ichitaso/Regitela/d39edc95c66c8da7bd591768eeb4db8b147ae200/Artwork/Regitela_01.png",
+              "accessibilityText": "regitela"
+            },
+            {
+              "url": "https://raw.githubusercontent.com/ichitaso/Regitela/d39edc95c66c8da7bd591768eeb4db8b147ae200/Artwork/Regitela_02.png",
+              "accessibilityText": "regitela"
+            },
+            {
+              "url": "https://raw.githubusercontent.com/ichitaso/Regitela/d39edc95c66c8da7bd591768eeb4db8b147ae200/Artwork/Regitela_03.png",
+              "accessibilityText": "regitela"
+            },
+            {
+              "url": "https://raw.githubusercontent.com/ichitaso/Regitela/d39edc95c66c8da7bd591768eeb4db8b147ae200/Artwork/Regitela_04.png",
+              "accessibilityText": "regitela"
+            }
+          ]
+        },
+        {
           "class": "DepictionSeparatorView"
         },
         {

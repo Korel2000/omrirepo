@@ -28,6 +28,25 @@
           "useMargins": true
         },
         {
+          "class": "DepictionScreenshotsView",
+          "itemCornerRadius": 12,
+          "itemSize": "{160, 346}",
+          "screenshots": [
+            {
+              "url": "https://raw.githubusercontent.com/YangJiiii/3105/a72617ed4c764a65d8aac1e91aca95231e72a2cb/docs/images/home.png",
+              "accessibilityText": "3105"
+            },
+            {
+              "url": "https://raw.githubusercontent.com/YangJiiii/3105/a72617ed4c764a65d8aac1e91aca95231e72a2cb/docs/images/cleaner.png",
+              "accessibilityText": "3105"
+            },
+            {
+              "url": "https://raw.githubusercontent.com/YangJiiii/3105/a72617ed4c764a65d8aac1e91aca95231e72a2cb/docs/images/patches.png",
+              "accessibilityText": "3105"
+            }
+          ]
+        },
+        {
           "class": "DepictionSeparatorView"
         },
         {
@@ -81,6 +100,25 @@
           "markdown": "**3105** is an advanced native iOS workspace for managing app container files, creating portable `.3105` patches, light cleaning, and importing PosterBoard wallpaper packs.\n\n**Main features:**\n- Browse app data by Bundle ID\n- Create and apply portable patches\n- Cache cleaner\n- PosterBoard support\n- Includes Hebrew localization\n\n**Note:** Full functionality requires appropriate (Enterprise) signing.",
           "useSpacing": true,
           "useMargins": true
+        },
+        {
+          "class": "DepictionScreenshotsView",
+          "itemCornerRadius": 12,
+          "itemSize": "{160, 346}",
+          "screenshots": [
+            {
+              "url": "https://raw.githubusercontent.com/YangJiiii/3105/a72617ed4c764a65d8aac1e91aca95231e72a2cb/docs/images/home.png",
+              "accessibilityText": "3105"
+            },
+            {
+              "url": "https://raw.githubusercontent.com/YangJiiii/3105/a72617ed4c764a65d8aac1e91aca95231e72a2cb/docs/images/cleaner.png",
+              "accessibilityText": "3105"
+            },
+            {
+              "url": "https://raw.githubusercontent.com/YangJiiii/3105/a72617ed4c764a65d8aac1e91aca95231e72a2cb/docs/images/patches.png",
+              "accessibilityText": "3105"
+            }
+          ]
         },
         {
           "class": "DepictionSeparatorView"
