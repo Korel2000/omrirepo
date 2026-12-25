@@ -7,6 +7,7 @@ from catalog import CATALOG
 FONT = "".join(f"@font-face{{font-family:Rubik;font-weight:300 900;src:url(data:font/woff2;base64,{base64.b64encode(open(f'assets/fonts/rubik-{s}-wght-normal.woff2','rb').read()).decode()});unicode-range:{r}}}"
                for s, r in (("latin", "U+0000-024F,U+2000-206F"), ("hebrew", "U+0590-05FF")))
 MARKS = {
+ "tags": '<rect x="50" y="56" width="156" height="42" rx="14" fill="#fff"/><rect x="50" y="108" width="156" height="42" rx="14" fill="#fff" opacity=".8"/><rect x="50" y="160" width="156" height="42" rx="14" fill="#fff" opacity=".6"/><g stroke="C" stroke-width="10" stroke-linecap="round"><path d="M98 77h84M98 129h64M98 181h76"/></g><g fill="C"><circle cx="74" cy="77" r="8"/><circle cx="74" cy="129" r="8"/><circle cx="74" cy="181" r="8"/></g>',
  "film": '<rect x="48" y="62" width="160" height="132" rx="20" fill="#fff"/><path d="M108 98v60l52-30z" fill="C" stroke="C" stroke-width="8" stroke-linejoin="round"/>',
  "data": '<path d="M60 78v100c0 16 30 28 68 28s68-12 68-28V78z" fill="#fff"/><ellipse cx="128" cy="78" rx="68" ry="28" fill="#fff"/><path d="M60 84c4 14 32 24 68 24s64-10 68-24M60 126c4 14 32 24 68 24s64-10 68-24" fill="none" stroke="C" stroke-linecap="round" stroke-linejoin="round" stroke-width="10"/>',
  "files": '<path d="M52 116h152v66a18 18 0 01-18 18H70a18 18 0 01-18-18z" fill="#fff"/><path d="M42 66h172a10 10 0 0110 10v28H32V76a10 10 0 0110-10z" fill="#fff"/><path d="M104 138h48" fill="none" stroke="C" stroke-linecap="round" stroke-linejoin="round" stroke-width="14"/>',
