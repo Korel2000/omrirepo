@@ -68,6 +68,17 @@
       "views": [
         {
           "class": "DepictionSubheaderView",
+          "title": "1.0.1",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Safer blocking method, after a crash report in Yahoo Mail\n- If the app fails to start twice in a row, the tweak limits itself, and then turns itself off",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSubheaderView",
           "title": "1.0.0",
           "useBoldText": true,
           "useBottomMargin": false

@@ -3,8 +3,9 @@
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
 #import "Match.h"
+#import "Guard.h"
 
-#define ONA_VERSION @"1.0.0"
+#define ONA_VERSION @"1.0.1"
 
 #pragma mark - Log (server and class names only, never mail content or full addresses)
 
@@ -35,31 +36,20 @@ static void ONALogOnce(NSString *line) {
     });
 }
 
-#pragma mark - Network: requests to ad servers fail at once, as if there were no connection
+#pragma mark - Network: requests to ad servers go to a closed local port, so they fail like an ordinary lost connection
 
-@interface ONABlockProtocol : NSURLProtocol
-@end
-
-@implementation ONABlockProtocol
-+ (BOOL)canInitWithRequest:(NSURLRequest *)request {
-    return ona_blocked_host(request.URL.host.UTF8String);
+static NSURL *ONAURL(NSURL *u) {
+    if (!u || !ona_blocked_host(u.host.UTF8String)) return u;
+    ONALogOnce([@"blocked " stringByAppendingString:u.host]);
+    return [NSURL URLWithString:@"https://127.0.0.1:1/"];
 }
-+ (NSURLRequest *)canonicalRequestForRequest:(NSURLRequest *)request { return request; }
-- (void)startLoading {
-    ONALogOnce([@"blocked " stringByAppendingString:self.request.URL.host ?: @"?"]);
-    [self.client URLProtocol:self didFailWithError:
-        [NSError errorWithDomain:NSURLErrorDomain code:NSURLErrorCannotConnectToHost userInfo:nil]];
-}
-- (void)stopLoading {}
-@end
 
-static NSURLSessionConfiguration *ONAConfig(NSURLSessionConfiguration *c) {
-    if (!c || c.identifier) return c;           // background sessions do not use protocol classes
-    NSArray *old = c.protocolClasses ?: @[];
-    if ([old containsObject:ONABlockProtocol.class]) return c;
-    NSURLSessionConfiguration *copy = [c copy];
-    copy.protocolClasses = [@[ONABlockProtocol.class] arrayByAddingObjectsFromArray:old];
-    return copy;
+static NSURLRequest *ONARequest(NSURLRequest *r) {
+    NSURL *u = r.URL, *to = ONAURL(u);
+    if (to == u) return r;
+    NSMutableURLRequest *m = [r mutableCopy];
+    m.URL = to;
+    return m;
 }
 
 #pragma mark - Views: blank an ad row that was cached before the tweak was installed
@@ -84,39 +74,91 @@ static void ONAHook(Class cls, SEL sel, id (^make)(IMP original)) {
     if (!class_addMethod(cls, sel, replacement, method_getTypeEncoding(m))) method_setImplementation(m, replacement);
 }
 
+static void ONAHookSession(Class cls) {
+    if (!cls) return;
+    for (NSString *name in @[@"dataTaskWithRequest:", @"dataTaskWithURL:"]) {
+        SEL sel = NSSelectorFromString(name);
+        BOOL url = [name containsString:@"URL"];
+        ONAHook(cls, sel, ^id(IMP orig) {
+            return ^id(id me, id what) {
+                return ((id (*)(id, SEL, id))orig)(me, sel, url ? (id)ONAURL(what) : (id)ONARequest(what));
+            };
+        });
+    }
+    for (NSString *name in @[@"dataTaskWithRequest:completionHandler:", @"dataTaskWithURL:completionHandler:",
+                             @"uploadTaskWithRequest:fromData:"]) {
+        SEL sel = NSSelectorFromString(name);
+        BOOL url = [name containsString:@"URL"];
+        ONAHook(cls, sel, ^id(IMP orig) {
+            return ^id(id me, id what, id second) {
+                return ((id (*)(id, SEL, id, id))orig)(me, sel, url ? (id)ONAURL(what) : (id)ONARequest(what), second);
+            };
+        });
+    }
+    SEL up = @selector(uploadTaskWithRequest:fromData:completionHandler:);
+    ONAHook(cls, up, ^id(IMP orig) {
+        return ^id(id me, NSURLRequest *r, id body, id done) {
+            return ((id (*)(id, SEL, id, id, id))orig)(me, up, ONARequest(r), body, done);
+        };
+    });
+}
+
+#pragma mark - Crash guard
+
+static NSString *ONAStatePath(void) {
+    NSString *dir = NSSearchPathForDirectoriesInDomains(NSLibraryDirectory, NSUserDomainMask, YES).firstObject;
+    return [dir stringByAppendingPathComponent:@"OutlookNoAds-" ONA_VERSION @".plist"];   // a new version starts fresh
+}
+
+static void ONASave(ona_guard g) {
+    [@{ @"level": @(g.level), @"strikes": @(g.strikes), @"pending": @(g.pending) } writeToFile:ONAStatePath() atomically:YES];
+}
+
+static int ONAStartGuard(void) {
+    NSDictionary *d = [NSDictionary dictionaryWithContentsOfFile:ONAStatePath()];
+    __block ona_guard g = { [d[@"level"] intValue], [d[@"strikes"] intValue], [d[@"pending"] intValue] };
+    ona_guard_launch(&g);
+    ONASave(g);
+    void (^ok)(void) = ^{
+        if (!g.pending) return;
+        ona_guard_ok(&g);
+        ONASave(g);
+    };
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 12 * NSEC_PER_SEC), dispatch_get_main_queue(), ok);
+    // Leaving the app, or a launch in the background, is not a crash.
+    NSNotificationCenter *nc = NSNotificationCenter.defaultCenter;
+    [nc addObserverForName:UIApplicationDidEnterBackgroundNotification object:nil queue:nil usingBlock:^(__unused NSNotification *n) { ok(); }];
+    [nc addObserverForName:UIApplicationWillTerminateNotification object:nil queue:nil usingBlock:^(__unused NSNotification *n) { ok(); }];
+    [nc addObserverForName:UIApplicationDidFinishLaunchingNotification object:nil queue:nil usingBlock:^(__unused NSNotification *n) {
+        if (UIApplication.sharedApplication.applicationState == UIApplicationStateBackground) ok();
+    }];
+    return g.level;
+}
+
 __attribute__((constructor)) static void ONAInit(void) {
     @autoreleasepool {
-        [NSURLProtocol registerClass:ONABlockProtocol.class];           // the shared session
+        int level = ONAStartGuard();
+        ONALogOnce([NSString stringWithFormat:@"loaded %@ in Outlook %@, iOS %@, level %d", ONA_VERSION,
+                    NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"],
+                    NSProcessInfo.processInfo.operatingSystemVersionString, level]);
+        if (level >= ONA_OFF) return;
 
-        Class session = object_getClass(NSURLSession.class);
-        SEL s1 = @selector(sessionWithConfiguration:);
-        ONAHook(session, s1, ^id(IMP orig) {
-            return ^NSURLSession *(id me, NSURLSessionConfiguration *c) {
-                return ((NSURLSession *(*)(id, SEL, id))orig)(me, s1, ONAConfig(c));
-            };
-        });
-        SEL s2 = @selector(sessionWithConfiguration:delegate:delegateQueue:);
-        ONAHook(session, s2, ^id(IMP orig) {
-            return ^NSURLSession *(id me, NSURLSessionConfiguration *c, id delegate, NSOperationQueue *q) {
-                return ((NSURLSession *(*)(id, SEL, id, id, id))orig)(me, s2, ONAConfig(c), delegate, q);
-            };
-        });
+        ONAHookSession(NSClassFromString(@"NSURLSession"));
+        ONAHookSession(NSClassFromString(@"__NSURLSessionLocal"));   // the class that apps really get
+        if (level >= ONA_NETWORK_ONLY) return;
 
         SEL move = @selector(didMoveToWindow);
-        ONAHook(UITableViewCell.class, move, ^id(IMP orig) {
+        ONAHook(NSClassFromString(@"UITableViewCell"), move, ^id(IMP orig) {
             return ^(UITableViewCell *me) {
                 ((void (*)(id, SEL))orig)(me, move);
                 ONACheckCell(me, me.contentView);
             };
         });
-        ONAHook(UICollectionViewCell.class, move, ^id(IMP orig) {
+        ONAHook(NSClassFromString(@"UICollectionViewCell"), move, ^id(IMP orig) {
             return ^(UICollectionViewCell *me) {
                 ((void (*)(id, SEL))orig)(me, move);
                 ONACheckCell(me, me.contentView);
             };
         });
-
-        ONALogOnce([NSString stringWithFormat:@"loaded %@ in Outlook %@", ONA_VERSION,
-                    NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"]]);
     }
 }

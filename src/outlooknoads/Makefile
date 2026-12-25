@@ -5,7 +5,7 @@ THEOS_PACKAGE_SCHEME ?= rootless
 include $(THEOS)/makefiles/common.mk
 
 TWEAK_NAME = OutlookNoAds
-OutlookNoAds_FILES = Tweak.m Match.c
+OutlookNoAds_FILES = Tweak.m Match.c Guard.c
 OutlookNoAds_CFLAGS = -Wall -Wextra
 Tweak.m_CFLAGS = -fobjc-arc
 OutlookNoAds_FRAMEWORKS = UIKit

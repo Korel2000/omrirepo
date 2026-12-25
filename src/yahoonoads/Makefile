@@ -5,7 +5,7 @@ THEOS_PACKAGE_SCHEME ?= rootless
 include $(THEOS)/makefiles/common.mk
 
 TWEAK_NAME = YahooNoAds
-YahooNoAds_FILES = Tweak.m Match.c
+YahooNoAds_FILES = Tweak.m Match.c Guard.c
 YahooNoAds_CFLAGS = -Wall -Wextra
 Tweak.m_CFLAGS = -fobjc-arc
 YahooNoAds_FRAMEWORKS = UIKit
