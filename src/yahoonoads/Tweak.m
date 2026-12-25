@@ -2,10 +2,11 @@
 // by Omri Guez
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
+#import <objc/message.h>
 #import "Match.h"
 #import "Guard.h"
 
-#define YNA_VERSION @"1.0.2"
+#define YNA_VERSION @"1.0.3"
 
 #pragma mark - Log (server and class names only, never mail content or full addresses)
 
@@ -18,7 +19,7 @@ static void YNALogOnce(NSString *line) {
         seen = [NSMutableSet set];
     });
     dispatch_async(queue, ^{
-        if (seen.count > 200 || [seen containsObject:line]) return;
+        if (seen.count > 400 || [seen containsObject:line]) return;
         [seen addObject:line];
         NSLog(@"[YahooNoAds] %@", line);
         NSString *dir = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
@@ -52,15 +53,56 @@ static NSURLRequest *YNARequest(NSURLRequest *r) {
     return m;
 }
 
-#pragma mark - Views: blank an ad row that was cached before the tweak was installed
+#pragma mark - Views: ad rows in the message list
+
+static const void *kHiddenKey = &kHiddenKey;
+
+static BOOL YNAIsLabel(NSString *text) {
+    if (![text isKindOfClass:NSString.class] || !text.length || text.length > 40) return NO;
+    unichar buf[40];
+    [text getCharacters:buf range:NSMakeRange(0, text.length)];
+    return yna_ad_label(buf, text.length);
+}
+
+// An ad row has a view of an ad SDK, or both an ad label and a large picture. A label alone is not
+// enough: it could be the subject of a real message.
+static BOOL YNAIsAdRow(UIView *cell) {
+    const char *name = class_getName(object_getClass(cell));
+    if (yna_ad_class(name)) return YES;
+    NSMutableArray<UIView *> *queue = [NSMutableArray arrayWithObject:cell];
+    BOOL label = NO, picture = NO;
+    const char *labelClass = "";
+    for (NSUInteger i = 0; i < queue.count && i < 200; i++) {
+        UIView *v = queue[i];
+        const char *c = class_getName(object_getClass(v));
+        if (i && (!strncmp(c, "GADNative", 9) || !strncmp(c, "GADMedia", 8) || !strncmp(c, "GADBanner", 9) || !strncmp(c, "GAMBanner", 9) || !strncmp(c, "SMAd", 4))) {
+            YNALogOnce([NSString stringWithFormat:@"ad view %s in %s", c, name]);
+            return YES;
+        }
+        if (!label && (YNAIsLabel(v.accessibilityLabel) || ([v isKindOfClass:UILabel.class] && YNAIsLabel(((UILabel *)v).text)))) {
+            label = YES;
+            labelClass = c;
+        }
+        CGSize s = v.bounds.size;
+        if (!picture && s.height >= 100 && s.width >= cell.bounds.size.width * 0.6 &&
+            ([v isKindOfClass:UIImageView.class] || v.layer.contents)) picture = YES;
+        [queue addObjectsFromArray:v.subviews];
+    }
+    if (label) YNALogOnce([NSString stringWithFormat:@"ad label %s in %s, picture %d", labelClass, name, picture]);
+    return label && picture;
+}
 
 static void YNACheckCell(UIView *cell, UIView *content) {
     if (!cell.window) return;
     const char *name = class_getName(object_getClass(cell));
-    if (!yna_ad_class(name)) return;
-    content.hidden = YES;
-    cell.userInteractionEnabled = NO;
-    YNALogOnce([@"hidden cell " stringByAppendingString:@(name)]);
+    YNALogOnce([@"cell " stringByAppendingString:@(name)]);
+    BOOL ad = YNAIsAdRow(cell), was = objc_getAssociatedObject(cell, kHiddenKey) != nil;
+    if (ad == was) return;
+    // Cells are reused for real messages, so undo everything when the row stops being an ad.
+    content.hidden = ad;
+    cell.userInteractionEnabled = !ad;
+    objc_setAssociatedObject(cell, kHiddenKey, ad ? @YES : nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    if (ad) YNALogOnce([@"hidden cell " stringByAppendingString:@(name)]);
 }
 
 #pragma mark - Hooks
@@ -72,6 +114,46 @@ static void YNAHook(Class cls, SEL sel, id (^make)(IMP original)) {
     IMP replacement = imp_implementationWithBlock(make(original));
     // Adds an override if the method is only inherited, so that the superclass stays untouched.
     if (!class_addMethod(cls, sel, replacement, method_getTypeEncoding(m))) method_setImplementation(m, replacement);
+}
+
+// Everything else that loads from an ad server, whatever way the task was made.
+static void YNAHookResume(Class cls) {
+    SEL sel = @selector(resume);
+    if (!cls) return;
+    YNAHook(cls, sel, ^id(IMP orig) {
+        return ^(NSURLSessionTask *me) {
+            NSURL *u = me.originalRequest.URL;
+            if (u.host) YNALogOnce([@"server " stringByAppendingString:u.host]);
+            if (u && yna_blocked(u.host.UTF8String, u.path.UTF8String)) {
+                YNALogOnce([@"cancelled " stringByAppendingString:u.host]);
+                [me cancel];
+            }
+            ((void (*)(id, SEL))orig)(me, sel);
+        };
+    });
+}
+
+// The Google ads SDK loads inside a web view, which the hooks above do not see.
+// Its loaders report "no ad" instead, the way they do when Google has nothing to show.
+static void YNAHookGoogle(NSString *className, SEL failed) {
+    Class cls = NSClassFromString(className);
+    SEL load = NSSelectorFromString(@"loadRequest:");
+    YNALogOnce([NSString stringWithFormat:@"%@ %@", className, cls ? @"found" : @"not in this app"]);
+    if (!cls || !class_getInstanceMethod(cls, load)) return;
+    YNAHook(cls, load, ^id(__unused IMP orig) {
+        return ^(NSObject *me, __unused id request) {
+            YNALogOnce([@"no ad for " stringByAppendingString:className]);
+            // A real answer takes a moment too; an instant one could make the app ask again at once.
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+                SEL get = @selector(delegate);
+                if (![me respondsToSelector:get]) return;
+                NSObject *delegate = ((id (*)(id, SEL))objc_msgSend)(me, get);
+                if (![delegate respondsToSelector:failed]) return;
+                NSError *none = [NSError errorWithDomain:@"com.google.admob" code:1 userInfo:nil];   // no fill
+                ((void (*)(id, SEL, id, id))objc_msgSend)(delegate, failed, me, none);
+            });
+        };
+    });
 }
 
 static void YNAHookSession(Class cls) {
@@ -145,19 +227,41 @@ __attribute__((constructor)) static void YNAInit(void) {
 
         YNAHookSession(NSClassFromString(@"NSURLSession"));
         YNAHookSession(NSClassFromString(@"__NSURLSessionLocal"));   // the class that apps really get
+        YNAHookResume(NSClassFromString(@"__NSCFLocalSessionTask") ?: NSClassFromString(@"NSURLSessionTask"));
         if (level >= YNA_NETWORK_ONLY) return;
 
-        SEL move = @selector(didMoveToWindow);
-        YNAHook(NSClassFromString(@"UITableViewCell"), move, ^id(IMP orig) {
-            return ^(UITableViewCell *me) {
-                ((void (*)(id, SEL))orig)(me, move);
-                YNACheckCell(me, me.contentView);
+        YNAHookGoogle(@"GADAdLoader", NSSelectorFromString(@"adLoader:didFailToReceiveAdWithError:"));
+        YNAHookGoogle(@"GADBannerView", NSSelectorFromString(@"bannerView:didFailToReceiveAdWithError:"));
+
+        Class table = NSClassFromString(@"UITableViewCell"), grid = NSClassFromString(@"UICollectionViewCell");
+        for (Class cls in @[table, grid])
+            for (NSString *name in @[@"didMoveToWindow", @"layoutSubviews"]) {
+                SEL sel = NSSelectorFromString(name);
+                YNAHook(cls, sel, ^id(IMP orig) {
+                    return ^(UITableViewCell *me) {             // contentView exists in both classes
+                        ((void (*)(id, SEL))orig)(me, sel);
+                        YNACheckCell(me, me.contentView);
+                    };
+                });
+            }
+
+        // Rows that measure themselves also lose their height, so that no gap is left.
+        SEL fit = @selector(preferredLayoutAttributesFittingAttributes:);
+        YNAHook(grid, fit, ^id(IMP orig) {
+            return ^UICollectionViewLayoutAttributes *(UICollectionViewCell *me, UICollectionViewLayoutAttributes *a) {
+                UICollectionViewLayoutAttributes *x = ((id (*)(id, SEL, id))orig)(me, fit, a);
+                if (!x || !YNAIsAdRow(me)) return x;
+                x = [x copy];
+                x.size = CGSizeMake(x.size.width, 1);
+                return x;
             };
         });
-        YNAHook(NSClassFromString(@"UICollectionViewCell"), move, ^id(IMP orig) {
-            return ^(UICollectionViewCell *me) {
-                ((void (*)(id, SEL))orig)(me, move);
-                YNACheckCell(me, me.contentView);
+        SEL size = @selector(systemLayoutSizeFittingSize:withHorizontalFittingPriority:verticalFittingPriority:);
+        YNAHook(table, size, ^id(IMP orig) {
+            return ^CGSize(UITableViewCell *me, CGSize target, float h, float v) {
+                CGSize x = ((CGSize (*)(id, SEL, CGSize, float, float))orig)(me, size, target, h, v);
+                if (YNAIsAdRow(me)) x.height = 1;
+                return x;
             };
         });
     }

@@ -68,6 +68,17 @@
       "views": [
         {
           "class": "DepictionSubheaderView",
+          "title": "1.0.3",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Hides picture ads between messages\n- Blocks Google ads and more ad requests",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSubheaderView",
           "title": "1.0.2",
           "useBoldText": true,
           "useBottomMargin": false

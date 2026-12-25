@@ -11,4 +11,8 @@ int main(void){ int bad=0;
  const char*k[]={"AddressCell","AddAccountCell","AdminCell","MessageCell","AdaptiveCardCell","ReadCell","ThreadCell","DownloadCell","AdjustCell","CalendarAddCell","LoadMoreCell","UIAdaptiveCell",0};
  for(int i=0;k[i];i++) if(yna_ad_class(k[i])){bad++;printf("FAIL %s\n",k[i]);}
  if(yna_ad_class(0))bad++;
+ const unsigned short*L[]={u"\u05DE\u05D5\u05D3\u05E2\u05D4",u" \u00B7 \u05DE\u05D5\u05D3\u05E2\u05D4\u200F",u"Sponsored",u"AD",u"Ad \u2022",0};
+ const unsigned short*X[]={u"\u05D4\u05D5\u05D3\u05E2\u05D4",u"\u05DE\u05D5\u05D3\u05E2\u05D4 \u05D7\u05E9\u05D5\u05D1\u05D4",u"Adam",u"",u" \u00B7 ",u"Ad hoc meeting",u"D",0};
+ for(int w=0;w<2;w++) for(int i=0;(w?X:L)[i];i++){const unsigned short*s=(w?X:L)[i];unsigned long n=0;while(s[n])n++; if(yna_ad_label(s,n)==w){bad++;printf("FAIL label %d %d\n",w,i);}}
+ if(yna_ad_label(0,3))bad++;
  printf(bad?"%d failed\n":"all passed\n",bad); return bad; }
