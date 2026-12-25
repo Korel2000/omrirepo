@@ -7,6 +7,7 @@ from catalog import CATALOG
 FONT = "".join(f"@font-face{{font-family:Rubik;font-weight:300 900;src:url(data:font/woff2;base64,{base64.b64encode(open(f'assets/fonts/rubik-{s}-wght-normal.woff2','rb').read()).decode()});unicode-range:{r}}}"
                for s, r in (("latin", "U+0000-024F,U+2000-206F"), ("hebrew", "U+0590-05FF")))
 MARKS = {
+ "mail": '<rect x="50" y="74" width="156" height="112" rx="18" fill="#fff"/><path d="M62 92l66 50 66-50" fill="none" stroke="C" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 204L196 52" stroke="C" stroke-width="34" stroke-linecap="round"/><path d="M60 204L196 52" stroke="#fff" stroke-width="15" stroke-linecap="round"/>',
  "shield": '<path d="M128 50l66 24v50c0 42-28 70-66 84-38-14-66-42-66-84V74z" fill="#fff"/><path d="M98 128l22 22 40-44" fill="none" stroke="C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>',
  "bubble": '<path d="M76 58h104a26 26 0 0126 26v62a26 26 0 01-26 26h-52l-42 34v-34H76a26 26 0 01-26-26V84a26 26 0 0126-26z" fill="#fff"/><path d="M158 100a34 34 0 10 4 28" fill="none" stroke="C" stroke-width="14" stroke-linecap="round"/><path d="M164 84v24h-24" fill="none" stroke="C" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>',
  "box": '<path d="M128 56l70 35-70 35-70-35z" fill="#fff"/><path d="M58 102l64 32v72l-64-32z" fill="#fff" opacity=".82"/><path d="M198 102l-64 32v72l64-32z" fill="#fff" opacity=".62"/>',
