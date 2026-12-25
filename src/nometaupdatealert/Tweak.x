@@ -9,12 +9,13 @@
 #define kSignalWindow 6.0   // s between the prompt's text being laid out and its screen appearing
 #define kMaxScans     8     // view scans per screen when there is no text signal
 
+#define NMU_VERSION @"1.2.0"
+
 static void NMUScheduleChecks(void);
 
 #pragma mark - Log (class names and outcome only, never on-screen text)
 
-static void NMULog(NSString *line) {
-    NSLog(@"[NoMetaUpdateAlert] %@", line);
+static void NMUWriteLog(NSString *line) {
     NSString *dir = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
     NSString *path = [dir stringByAppendingPathComponent:@"NoMetaUpdateAlert.log"];
     if (!path) return;
@@ -29,29 +30,37 @@ static void NMULog(NSString *line) {
     [h closeFile];
 }
 
+static void NMULog(NSString *line) {
+    static dispatch_queue_t queue;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ queue = dispatch_queue_create("com.omri.nometaupdatealert.log", DISPATCH_QUEUE_SERIAL); });
+    NSLog(@"[NoMetaUpdateAlert] %@", line);
+    dispatch_async(queue, ^{ NMUWriteLog(line); });
+}
+
 #pragma mark - Text signal: Meta draws most text itself, so UILabel alone is not enough
 
 static os_unfair_lock gLock = OS_UNFAIR_LOCK_INIT;
-static unsigned gMask;
+static uint64_t gMask;
 static CFTimeInterval gMaskTime, gSignalTime;   // gSignalTime == 0: no signal
 
-static unsigned NMUClassify(CFStringRef s) {
+static uint64_t NMUClassify(CFStringRef s) {
     if (!s) return 0;
     CFIndex len = CFStringGetLength(s);
-    if (len < 18 || len > NMU_MAX_LEN) return 0;
+    if (len < NMU_MIN_LEN || len > NMU_MAX_LEN) return 0;
     UniChar buf[NMU_MAX_LEN];
     CFStringGetCharacters(s, CFRangeMake(0, len), buf);
     return nmu_classify(buf, (size_t)len);
 }
 
 static void NMUNote(CFStringRef s) {            // any thread
-    unsigned bit = NMUClassify(s);
-    if (!bit) return;
+    uint64_t bits = NMUClassify(s);
+    if (!bits) return;
     CFTimeInterval now = CACurrentMediaTime();
     BOOL fire = NO;
     os_unfair_lock_lock(&gLock);
     if (now - gMaskTime > kSignalWindow) gMask = 0;
-    gMask |= bit;
+    gMask |= bits;
     gMaskTime = now;
     if (nmu_is_prompt(gMask)) { gSignalTime = now; gMask = 0; fire = YES; }
     os_unfair_lock_unlock(&gLock);
@@ -76,8 +85,8 @@ static void NMUClearSignal(void) {
 static const void *kAppearKey = &kAppearKey;
 static const void *kScanKey = &kScanKey;
 
-static unsigned NMUScan(UIView *root) {
-    unsigned mask = 0;
+static uint64_t NMUScan(UIView *root) {
+    uint64_t mask = 0;
     NSMutableArray<UIView *> *queue = [NSMutableArray arrayWithObject:root];
     for (NSUInteger i = 0; i < queue.count && i < 1500; i++) {
         UIView *v = queue[i];
@@ -174,6 +183,47 @@ static BOOL NMUCanHide(UIWindow *w) {
     return NO;
 }
 
+static NSString *NMUAppVersion(void) {
+    return NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"];
+}
+
+// Once per app, so it is clear that the tweak works. Never again after that.
+static void NMUShowNoticeOnce(UIWindow *w) {
+    static NSString *const key = @"NoMetaUpdateAlertNoticeShown";
+    if (!w || w.hidden || [NSUserDefaults.standardUserDefaults boolForKey:key]) return;
+    [NSUserDefaults.standardUserDefaults setBool:YES forKey:key];
+    BOOL he = [NSLocale.preferredLanguages.firstObject hasPrefix:@"he"];
+    UILabel *l = [UILabel new];
+    l.text = he ? @"NoMetaUpdateAlert סגר את אזהרת העדכון" : @"NoMetaUpdateAlert closed the update alert";
+    l.font = [UIFont systemFontOfSize:15 weight:UIFontWeightMedium];
+    l.textColor = UIColor.whiteColor;
+    l.backgroundColor = [UIColor colorWithRed:0.09 green:0.13 blue:0.23 alpha:0.96];
+    l.textAlignment = NSTextAlignmentCenter;
+    l.adjustsFontSizeToFitWidth = YES;
+    l.layer.cornerRadius = 22;
+    l.clipsToBounds = YES;
+    CGFloat width = MIN(w.bounds.size.width - 32, [l sizeThatFits:CGSizeMake(CGFLOAT_MAX, 44)].width + 40);
+    l.frame = CGRectMake((w.bounds.size.width - width) / 2, w.safeAreaInsets.top + 8, width, 44);
+    [w addSubview:l];                           // user interaction is off for labels: touches pass through
+    [UIView animateWithDuration:0.3 delay:3 options:0 animations:^{ l.alpha = 0; } completion:^(__unused BOOL done) { [l removeFromSuperview]; }];
+}
+
+// Did it really go away? If not, show it again and give the next check a chance.
+static void NMUVerifyClosed(UIView *closed, UIWindow *w, NSString *how) {
+    __weak UIView *view = closed;
+    __weak UIWindow *window = w;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.6 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        if (view.window && !view.window.hidden) {
+            NMULog([@"STILL VISIBLE after " stringByAppendingString:how]);
+            NMUUnveil();
+            return;
+        }
+        NMULog(@"closed OK");
+        UIWindow *target = window.hidden ? nil : window;
+        NMUShowNoticeOnce(target);
+    });
+}
+
 // YES when something was done or logged for this window.
 static BOOL NMUCheckWindow(UIWindow *w) {
     UIViewController *top = NMUTop(w.rootViewController);
@@ -208,6 +258,7 @@ static BOOL NMUCheckWindow(UIWindow *w) {
 
     NSString *how;
     UIControl *close = nil;
+    UIView *closing = top.view;
     if (nav) {
         how = @"pop";
         [nav popViewControllerAnimated:NO];
@@ -228,7 +279,8 @@ static BOOL NMUCheckWindow(UIWindow *w) {
             how, seen ? @"view text" : @"text signal",
             NSStringFromClass(top.class), NSStringFromClass(modal.class), NSStringFromClass(nav.class),
             NSStringFromClass(w.class), UIDevice.currentDevice.systemVersion,
-            NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"]]);
+            NMUAppVersion()]);
+    NMUVerifyClosed(closing, w, how);
     NMUClearSignal();
     return YES;
 }
@@ -287,4 +339,10 @@ static void NMUScheduleChecks(void) {           // main thread
 %hookf(CTTypesetterRef, CTTypesetterCreateWithAttributedStringAndOptions, CFAttributedStringRef s, CFDictionaryRef o) {
     if (s) NMUNote(CFAttributedStringGetString(s));
     return %orig;
+}
+
+%ctor {
+    %init;
+    // One line per launch: no log file at all means that the tweak is not being loaded.
+    NMULog([NSString stringWithFormat:@"loaded %@ in %@ %@", NMU_VERSION, NSBundle.mainBundle.bundleIdentifier, NMUAppVersion()]);
 }

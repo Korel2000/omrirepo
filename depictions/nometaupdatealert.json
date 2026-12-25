@@ -29,7 +29,7 @@
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "- The warning is genuine. This tweak only hides it; it does not fix the iOS security issue behind it.\n- It cannot bypass a login that Meta blocks until you update.\n- Detects the English version of the prompt.\n- If the screen keeps coming back, the tweak stops closing it until you reopen the app.\n- The screen may flash briefly before it closes.",
+          "markdown": "- The warning is genuine. This tweak only hides it; it does not fix the iOS security issue behind it.\n- It cannot bypass a login that Meta blocks until you update.\n- Tested against the English wording. Detection in 17 other languages, including Hebrew, goes by the names of the iOS menus and may miss some wordings.\n- If the screen keeps coming back, the tweak stops closing it until you reopen the app.\n- The screen may flash briefly before it closes.",
           "useSpacing": true
         },
         {
@@ -66,6 +66,17 @@
       "tabname": "Changelog",
       "class": "DepictionStackView",
       "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.2.0",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Detects the prompt in more languages, including Hebrew\n- Shows a short notice the first time it closes the prompt in each app\n- Checks that the prompt is really gone\n- Clearer log",
+          "useSpacing": true
+        },
         {
           "class": "DepictionSubheaderView",
           "title": "1.1.0",

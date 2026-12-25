@@ -26,7 +26,7 @@ Ready-to-install tweaks and apps via Sileo (some are recommended to install thro
 Omri Guez · Korel2000
 
 ## Repository layout
-- `debs/` – rootless packages (current version only; older ones are in the git history)
+- `debs/` – rootless packages (older versions are in the git history)
 - `debs-rootful/` – rootful packages
 - `depictions/`, `icons/`, `banners/` – Sileo package pages and icons
 - `src/` – source code of the tweaks

@@ -1,6 +1,6 @@
 Package: com.omri.nometaupdatealert
 Name: NoMetaUpdateAlert
-Version: 1.1.0
+Version: 1.2.0
 Architecture: iphoneos-arm
 Description: Automatically closes the full-screen "Security alert: Update your iPhone" prompt in Facebook, Instagram and Threads.
 Maintainer: Omri Guez
