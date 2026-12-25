@@ -1,0 +1,11 @@
+Package: com.omri.aura
+Name: Aura
+Version: 0.1.0
+Architecture: iphoneos-arm
+Description: Connect Siri to Gemini or ChatGPT, with a native streaming overlay and spoken replies. Early release; requires your own API key.
+Maintainer: Omri Guez
+Author: Omri Guez
+Section: Tweaks
+Depends: mobilesubstrate, preferenceloader, firmware (>= 14.0)
+SileoDepiction: https://korel2000.github.io/omrirepo/depictions/aura.json
+Icon: https://korel2000.github.io/omrirepo/icons/aura.png

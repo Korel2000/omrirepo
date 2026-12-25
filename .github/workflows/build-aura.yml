@@ -1,0 +1,41 @@
+name: Build Aura
+on:
+  push:
+    paths: ['src/aura/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: Randomblock1/theos-action@v1
+
+      - name: Build package
+        working-directory: src/aura
+        run: make package FINALPACKAGE=1
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aura-deb
+          path: src/aura/packages/*.deb
+
+      - name: Commit .deb into debs/
+        run: |
+          deb=$(ls src/aura/packages/*.deb | head -1)
+          if [ -z "$deb" ]; then echo "No .deb produced"; exit 1; fi
+          cp "$deb" debs/
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add debs/
+          if git diff --cached --quiet; then
+            echo "No deb changes to commit"
+          else
+            git commit -m "Build Aura $(basename "$deb")"
+            git push
+          fi

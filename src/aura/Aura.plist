@@ -1,0 +1,9 @@
+{
+  Filter = {
+    Bundles = (
+      "com.apple.assistantd",
+      "com.apple.SiriViewService",
+      "com.apple.SiriNCService"
+    );
+  };
+}

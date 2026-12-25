@@ -1,0 +1,81 @@
+{
+  "minVersion": "0.1",
+  "class": "DepictionTabView",
+  "tintColor": "#7A74FF",
+  "tabs": [
+    {
+      "tabname": "Details",
+      "class": "DepictionStackView",
+      "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "Siri, powered by your favorite AI",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "Aura routes your Siri questions to Gemini or ChatGPT and shows the answer in a native-style overlay that fills in live, then speaks it. Timers, calls and HomeKit stay the normal Siri.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "Setup",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Open Settings > Aura.\n- Pick a service (Gemini or ChatGPT) and paste your own API key.\n- Optionally set a trigger word so only those questions go to the AI.\n- You pay the provider directly for your key's usage.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "Please note",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Early release (0.1). The Siri interception point is tuned per iOS version and may need adjustment on yours.\n- Requires a rootless jailbreak with ElleKit.\n- Your API key is stored locally and sent only to the provider you choose.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "Compatibility",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "iOS 14 and later, rootless. Developed against iOS 17.",
+          "useSpacing": true
+        }
+      ]
+    },
+    {
+      "tabname": "Credits",
+      "class": "DepictionStackView",
+      "views": [
+        {
+          "class": "DepictionHeaderView",
+          "title": "Aura"
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "By Omri Guez.",
+          "useSpacing": true
+        }
+      ]
+    }
+  ]
+}
