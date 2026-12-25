@@ -15,7 +15,7 @@
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "Aura routes your Siri questions to Gemini or ChatGPT and shows the answer in a native-style overlay that fills in live, then speaks it. Timers, calls and HomeKit stay the normal Siri.",
+          "markdown": "NewSiri routes your Siri questions to Gemini or ChatGPT and shows the answer in a native-style overlay that fills in live, then speaks it. Timers, calls and HomeKit stay the normal Siri.",
           "useSpacing": true
         },
         {
@@ -29,7 +29,7 @@
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "- Open Settings > Aura.\n- Pick a service (Gemini or ChatGPT) and paste your own API key.\n- Optionally set a trigger word so only those questions go to the AI.\n- You pay the provider directly for your key's usage.",
+          "markdown": "- Open Settings > NewSiri.\n- Pick a service (Gemini or ChatGPT) and paste your own API key.\n- Optionally set a trigger word so only those questions go to the AI.\n- You pay the provider directly for your key's usage.",
           "useSpacing": true
         },
         {
@@ -68,7 +68,7 @@
       "views": [
         {
           "class": "DepictionHeaderView",
-          "title": "Aura"
+          "title": "NewSiri"
         },
         {
           "class": "DepictionMarkdownView",
