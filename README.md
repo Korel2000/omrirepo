@@ -37,3 +37,10 @@ Omri Guez · Korel2000
 - `tools/draw_icons.py` – draws icons for packages that have none
 
 The package index and the website list are generated automatically on every push to `main`.
+
+## License & credit
+
+The source here is **source-available, not open source**. You may read it and
+build it for your own personal use, but you may not redistribute, republish, or
+repackage it, and the credit to **Omri Guez** must stay intact in the source
+files and in each package. See [LICENSE](LICENSE) for the full terms.

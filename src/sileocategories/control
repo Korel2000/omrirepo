@@ -1,0 +1,9 @@
+Package: com.omri.sileocategories
+Name: SileoCategories
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Shows the categories "Ad Blockers" and "Localization" in Sileo in the language of your device.
+Maintainer: Omri Guez
+Author: Omri Guez
+Section: Tweaks
+Depends: mobilesubstrate, firmware (>= 14.0)

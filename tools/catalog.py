@@ -1,3 +1,8 @@
+# omrirepo — part of omrirepo by Omri Guez.
+# Copyright (c) 2026 Omri Guez. All rights reserved.
+# Source-available: no redistribution or republishing without written
+# permission; credit to Omri Guez must be retained. See LICENSE.
+
 """Texts for the website and the package pages that packages do not carry themselves.
 
 A package that is missing here still works: its own name and description are used.

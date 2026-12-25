@@ -1,0 +1,11 @@
+Package: com.omri.instanoads
+Name: InstaNoAds
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Removes the ads in the Instagram feed, Explore, Reels and stories. Early version.
+Maintainer: Omri Guez
+Author: Omri Guez
+Section: Ad Blockers
+Depends: mobilesubstrate, firmware (>= 14.0)
+SileoDepiction: https://korel2000.github.io/omrirepo/depictions/instanoads.json
+Icon: https://korel2000.github.io/omrirepo/icons/com.omri.instanoads.png

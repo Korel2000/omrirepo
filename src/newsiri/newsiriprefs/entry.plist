@@ -1,0 +1,9 @@
+{
+  entry = {
+    bundle = "NewSiriPrefs";
+    cell = "PSLinkCell";
+    detail = "NewSiriRootListController";
+    isController = 1;
+    label = "NewSiri";
+  };
+}

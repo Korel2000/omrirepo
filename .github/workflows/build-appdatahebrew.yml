@@ -1,0 +1,33 @@
+name: Build AppDataHebrew
+on:
+  push:
+    paths: ['src/appdatahebrew/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: src/appdatahebrew
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Randomblock1/theos-action@v1
+      - run: make package FINALPACKAGE=1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AppDataHebrew-deb
+          path: src/appdatahebrew/packages/*.deb
+      - name: Keep the .deb in built/
+        working-directory: ${{ github.workspace }}
+        run: |
+          mkdir -p built
+          cp src/appdatahebrew/packages/*.deb built/
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add built
+          git diff --cached --quiet && exit 0
+          git commit -m "Built appdatahebrew"
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
+          exit 1

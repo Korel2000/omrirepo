@@ -1,0 +1,38 @@
+name: build-iosprogramminghebrew
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'src/iosprogramminghebrew/**'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Theos
+        run: |
+          brew install ldid dpkg make
+          git clone --recursive https://github.com/theos/theos.git $HOME/theos
+          echo "THEOS=$HOME/theos" >> $GITHUB_ENV
+          echo "$(brew --prefix make)/libexec/gnubin" >> $GITHUB_PATH
+      - name: Build
+        working-directory: src/iosprogramminghebrew
+        run: make package FINALPACKAGE=1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IOSProgrammingHebrew-deb
+          path: src/iosprogramminghebrew/packages/*.deb
+      - name: Keep the .deb in built/
+        working-directory: ${{ github.workspace }}
+        run: |
+          mkdir -p built
+          cp src/iosprogramminghebrew/packages/*.deb built/
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add built
+          git diff --cached --quiet && exit 0
+          git commit -m "Built iosprogramminghebrew"
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
+          exit 1

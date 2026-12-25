@@ -1,0 +1,13 @@
+Package: com.omri.newsiri
+Name: NewSiri
+Version: 0.1.1
+Architecture: iphoneos-arm
+Description: Connect Siri to Gemini or ChatGPT, with a native streaming overlay and spoken replies. Early release; requires your own API key.
+Maintainer: Omri Guez
+Author: Omri Guez
+Section: Tweaks
+Depends: mobilesubstrate, preferenceloader, firmware (>= 14.0)
+Conflicts: com.omri.aura
+Replaces: com.omri.aura
+SileoDepiction: https://korel2000.github.io/omrirepo/depictions/newsiri.json
+Icon: https://korel2000.github.io/omrirepo/icons/newsiri.png

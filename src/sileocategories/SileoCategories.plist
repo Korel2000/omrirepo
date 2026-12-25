@@ -1,0 +1,1 @@
+{ Filter = { Bundles = ( "org.coolstar.SileoStore", "org.coolstar.SileoBeta", "org.coolstar.SileoNightly" ); }; }

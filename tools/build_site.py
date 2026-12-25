@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# omrirepo — part of omrirepo by Omri Guez.
+# Copyright (c) 2026 Omri Guez. All rights reserved.
+# Source-available: no redistribution or republishing without written
+# permission; credit to Omri Guez must be retained. See LICENSE.
+
 """Completes the package index and builds the website from it. Runs after dpkg-scanpackages, on every push.
 
 - Packages: adds an icon and a package page to packages that have none (the .deb files stay as they are).

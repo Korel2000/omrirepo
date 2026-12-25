@@ -1,0 +1,35 @@
+omrirepo Source-Available License
+Copyright (c) 2026 Omri Guez. All rights reserved.
+
+This repository contains the source code of tweaks, translations, and related
+work ("the Work") created by Omri Guez. The source is published so that people
+can read it, audit it, and build it for their own personal use. It is NOT open
+source, and the following terms apply to everyone except the copyright holder.
+
+YOU MAY:
+- View, read, and study the source code.
+- Build and install the Work on devices you own, for your own personal use.
+- Submit fixes or suggestions back to the copyright holder.
+
+YOU MAY NOT, without prior written permission from Omri Guez:
+- Redistribute, republish, repackage, mirror, or re-host the Work or any part
+  of it, including on any other APT source, repository, store, or website.
+- Publish the Work, modified or unmodified, under your own name or any name
+  other than Omri Guez.
+- Remove, alter, or obscure the copyright notices, author credit, or this
+  license in the source files or in the built packages.
+- Use the Work, in whole or in part, in another product or package distributed
+  to third parties.
+
+ATTRIBUTION:
+Any permitted use that is visible to others must keep the credit "Omri Guez"
+intact, as it appears in the source files and in each package's control file.
+
+NO WARRANTY:
+The Work is provided "as is", without warranty of any kind. The copyright
+holder is not liable for any damage or data loss arising from its use.
+
+For permissions beyond this license, contact the copyright holder (Omri Guez)
+via the project repository: https://github.com/Korel2000/omrirepo
+
+This text is a license, not legal advice.

@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# omrirepo — part of omrirepo by Omri Guez.
+# Copyright (c) 2026 Omri Guez. All rights reserved.
+# Source-available: no redistribution or republishing without written
+# permission; credit to Omri Guez must be retained. See LICENSE.
+
 """Draws icons/ for packages in the catalog that have none, and the Sileo banners. Needs playwright (run by hand)."""
 import base64, os, sys
 from playwright.sync_api import sync_playwright
