@@ -1,1 +1,0 @@
-{ Filter = { Bundles = ( "com.facebook.Facebook", "com.burbn.instagram", "com.burbn.barcelona" ); }; }

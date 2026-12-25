@@ -32,7 +32,6 @@ Omri Guez · Korel2000
 - `debs/` – rootless packages (older versions are in the git history)
 - `debs-rootful/` – rootful packages
 - `depictions/`, `icons/`, `banners/` – Sileo package pages and icons
-- `src/` – source code of the tweaks
 - `tools/build_site.py` – completes the package index and builds the website
 - `tools/catalog.py` – texts for the website, in Hebrew and English (optional for new packages)
 - `tools/draw_icons.py` – draws icons for packages that have none
