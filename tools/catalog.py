@@ -1,7 +1,7 @@
 """Texts for the website and the package pages that packages do not carry themselves.
 
 A package that is missing here still works: its own name and description are used.
-Fields: group (tweaks, apps, hebrew), title, en, he, mark (icon drawing), hue (icon color).
+Fields: group (adblock, tweaks, apps, hebrew), title, en, he, mark (icon drawing), hue (icon color).
 """
 H = lambda title, hue, en, he: dict(group="hebrew", title=title, hue=hue, en=en, he=he)
 CATALOG = {
@@ -11,13 +11,13 @@ CATALOG = {
 "com.omri.nometaupdatealert": dict(group="tweaks",
   en="Closes the “Security alert: Update your iPhone” screen in Facebook, Instagram and Threads. It only hides the alert and does not fix the iOS security issue behind it.",
   he="סוגר את המסך “Security alert: Update your iPhone” בפייסבוק, באינסטגרם וב-Threads. הטוויק רק מסתיר את האזהרה ולא מתקן את פרצת האבטחה ב-iOS."),
-"com.omri.outlooknoads": dict(group="tweaks", mark="mail", hue=212,
+"com.omri.outlooknoads": dict(group="adblock", mark="mail", hue=212,
   en="Blocks the ads that the Microsoft Outlook app shows in your inbox. Promotional emails that senders mail to you are not affected. Early version.",
   he="חוסם את הפרסומות שאפליקציית Outlook מציגה בתיבת הדואר. לא חוסם מיילים פרסומיים שנשלחים אליכם. גרסה ראשונית."),
-"com.omri.yahoonoads": dict(group="tweaks", mark="mail", hue=272,
+"com.omri.yahoonoads": dict(group="adblock", mark="mail", hue=272,
   en="Blocks the ads that the Yahoo Mail app shows in your inbox. Promotional emails that senders mail to you are not affected. Early version.",
   he="חוסם את הפרסומות שאפליקציית Yahoo Mail מציגה בתיבת הדואר. לא חוסם מיילים פרסומיים שנשלחים אליכם. גרסה ראשונית."),
-"com.omri.instanoads": dict(group="tweaks", mark="picture", hue=326,
+"com.omri.instanoads": dict(group="adblock", mark="picture", hue=326,
   en="Removes the ads in the Instagram feed, Explore, Reels and stories. Suggested posts and paid partnerships stay. Early version.",
   he="מסיר את הפרסומות באינסטגרם: בפיד, ב-Explore, ב-Reels ובסטוריז. פוסטים מוצעים ושיתופי פעולה בתשלום נשארים. גרסה ראשונית."),
 "com.eolnmsuk.antidarksword": dict(group="tweaks",

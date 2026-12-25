@@ -5,7 +5,7 @@ Architecture: iphoneos-arm
 Description: Blocks the ads that the Yahoo Mail app shows in your inbox. Early version.
 Maintainer: Omri Guez
 Author: Omri Guez
-Section: Tweaks
+Section: Ad Blockers
 Depends: mobilesubstrate, firmware (>= 14.0)
 SileoDepiction: https://korel2000.github.io/omrirepo/depictions/yahoonoads.json
 Icon: https://korel2000.github.io/omrirepo/icons/com.omri.yahoonoads.png
