@@ -1,0 +1,83 @@
+{
+  "minVersion": "0.1",
+  "class": "DepictionTabView",
+  "tintColor": "#1F2937",
+  "tabs": [
+    {
+      "tabname": "Details",
+      "class": "DepictionStackView",
+      "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "X without ads",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "Removes promoted posts from every timeline, promoted trends, and ads in the full-screen video feed. No settings: install it, then close and reopen X.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "Please note",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- This is an early version, and X changes often. Some ads may stay in some versions of the app.\n- Paid partnerships that a creator writes in a post are not removed.\n- Still see an ad? Hold two fingers on it for a second to copy a report for the developer. It holds technical names only, no messages or posts.\n- If another tweak already hides ads in X, turn that option off in one of them.\n- If X fails to start twice in a row, the tweak limits itself, and then turns itself off.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "Compatibility",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "Rootless jailbreaks. Built for iOS 14 and later.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "Credits",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "Omri Guez\n\nNames of X components based on [NeoFreeBird](https://github.com/NeoFreeBird/app) and [BHTwitter](https://github.com/BandarHL/BHTwitter).",
+          "useSpacing": true
+        }
+      ]
+    },
+    {
+      "tabname": "Changelog",
+      "class": "DepictionStackView",
+      "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.0.0",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- First release",
+          "useSpacing": true
+        }
+      ]
+    }
+  ]
+}
