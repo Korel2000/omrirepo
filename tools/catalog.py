@@ -4,6 +4,12 @@ A package that is missing here still works: its own name and description are use
 Fields: group (adblock, tweaks, apps, hebrew), title, en, he, mark (icon drawing), hue (icon color).
 """
 H = lambda title, icon, hue, en, he: dict(group="hebrew", title=title, icon=icon, hue=hue, en=en, he=he)
+# Screenshots from the projects of the developers, shown from there.
+SHOTS = {
+"com.korel2000.regitela": ["https://raw.githubusercontent.com/ichitaso/Regitela/d39edc95c66c8da7bd591768eeb4db8b147ae200/" + f for f in ['Artwork/Regitela_01.png', 'Artwork/Regitela_02.png', 'Artwork/Regitela_03.png', 'Artwork/Regitela_04.png']],
+"com.omrirepo.3105": ["https://raw.githubusercontent.com/YangJiiii/3105/a72617ed4c764a65d8aac1e91aca95231e72a2cb/" + f for f in ['docs/images/home.png', 'docs/images/cleaner.png', 'docs/images/patches.png']],
+"com.omrirepo.ryp0": ["https://raw.githubusercontent.com/Sami-Wali/ryP0/b9d336a584d26b6768560745a97c7340561d48c1/" + f for f in ['assets/screenshots/3.PNG', 'assets/screenshots/4.PNG', 'assets/screenshots/6.PNG']],
+}
 CATALOG = {
 "com.omri.onlinetranslator": dict(group="tweaks",
   en="Translates the text in the apps you choose, online, into any language.",
@@ -44,7 +50,7 @@ CATALOG = {
 "com.omrirepo.3105": dict(group="apps",
   en="A workspace for app containers, portable patches, cleaning and PosterBoard wallpapers. Includes Hebrew.",
   he="סביבת עבודה לתיקיות של אפליקציות, תיקונים ניידים, ניקוי וטפטים של PosterBoard. כולל עברית."),
-"com.omrirepo.ryp0": dict(group="apps", mark="down", hue=338,
+"com.omrirepo.ryp0": dict(group="apps",
   en="Discover, download and manage IPA apps from GitHub and other sources. Includes Hebrew.",
   he="חיפוש, הורדה וניהול של אפליקציות IPA מ-GitHub וממקורות נוספים. כולל עברית."),
 "com.korel2000.locsim": dict(group="apps",

@@ -8,7 +8,7 @@ Texts come from tools/catalog.py; a package that is not there uses its own name 
 """
 import hashlib, html, json, os, re, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from catalog import CATALOG
+from catalog import CATALOG, SHOTS
 
 BASE = "https://korel2000.github.io/omrirepo/"
 e = lambda s: html.escape(str(s), quote=True)
@@ -63,13 +63,15 @@ def install_page(p, up="../"):
     files = "".join(f'<a class="btn second" href="{up}{e(f)}" download>{both("Download .deb" + (f" ({k})" if len(p["files"]) > 1 else ""), "הורדת קובץ deb" + (f" ({k})" if len(p["files"]) > 1 else ""))}</a>' for k, f in p["files"])
     heading = both(e(p["title"]) + " in Hebrew", f'תרגום לעברית: <bdi style="white-space:nowrap">{e(p["title"])}</bdi>') if p["group"] == "hebrew" else e(p["title"])
     author = f'<p>{e(p["author"])}</p>' if p["author"] else ""
+    shots = "".join(f'<img src="{e(u)}" alt="" loading="lazy" style="height:380px;width:auto;border-radius:18px;flex:none">' for u in SHOTS.get(p["id"], []))
+    shots = shots and f'<div style="display:flex;gap:12px;overflow-x:auto;margin:20px 0">{shots}</div>'
     return page(p["name"], p["en"], p["og"], f'''<header class="top"><div class="wrap bar"><a href="{up}">{both("All packages", "כל החבילות")}</a>{SWITCHES}</div></header>
 <main class="wrap pkg">
 <div class="id"><img class="ic" src="{e(p["icon_page"])}" onerror="this.onerror=null;this.src='../icons/default.png'" alt="" width="96" height="96"><div><h1>{heading}</h1>{author}</div></div>
 <div class="cta"><a class="btn main" href="sileo://package/{e(p["id"])}">{both("Open in Sileo", "פתיחה ב-Sileo")}</a>{files}</div>
 <p class="hint">{both(f'Not opening? <a href="sileo://source/{BASE}">Add the source to Sileo</a> first.', f'לא נפתח? קודם <a href="sileo://source/{BASE}">מוסיפים את הסורס ל-Sileo</a>.')}</p>
 <div class="about">{both(e(p["en"]), e(p["he"]), "p")}</div>
-<dl>{rows}</dl>
+{shots}<dl>{rows}</dl>
 </main>''', up, f'p/{p["id"]}.html')
 
 def size(n):
@@ -107,7 +109,9 @@ def home(packages):
 
 def sileo_page(p):
     def tab(name, text, version, author):
-        views = [{"class": "DepictionMarkdownView", "markdown": text, "useSpacing": True}, {"class": "DepictionSeparatorView"},
+        shots = [{"url": u, "accessibilityText": p["title"]} for u in SHOTS.get(p["id"], [])]
+        shots = [{"class": "DepictionScreenshotsView", "itemCornerRadius": 12, "itemSize": "{160, 346}", "screenshots": shots}] if shots else []
+        views = [{"class": "DepictionMarkdownView", "markdown": text, "useSpacing": True}, *shots, {"class": "DepictionSeparatorView"},
                  {"class": "DepictionTableTextView", "title": version, "text": p["version"]}]
         if p["author"]:
             views.append({"class": "DepictionTableTextView", "title": author, "text": p["author"]})
