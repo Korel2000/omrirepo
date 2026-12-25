@@ -11,6 +11,7 @@ MARKS = {
  "post": '<path d="M78 58h100a26 26 0 0126 26v68a26 26 0 01-26 26h-46l-40 32v-32H78a26 26 0 01-26-26V84a26 26 0 0126-26z" fill="#fff"/><path d="M82 98h92M82 134h60" stroke="C" stroke-width="13" stroke-linecap="round"/><path d="M60 204L196 52" stroke="C" stroke-width="34" stroke-linecap="round"/><path d="M60 204L196 52" stroke="#fff" stroke-width="15" stroke-linecap="round"/>',
  "feed": '<rect x="54" y="52" width="148" height="88" rx="18" fill="#fff"/><rect x="54" y="152" width="148" height="52" rx="18" fill="#fff" opacity=".75"/><circle cx="84" cy="80" r="12" fill="C"/><path d="M108 80h66M78 114h96" stroke="C" stroke-width="12" stroke-linecap="round"/><path d="M60 204L196 52" stroke="C" stroke-width="34" stroke-linecap="round"/><path d="M60 204L196 52" stroke="#fff" stroke-width="15" stroke-linecap="round"/>',
  "spool": '<rect x="64" y="52" width="128" height="28" rx="12" fill="#fff"/><rect x="64" y="176" width="128" height="28" rx="12" fill="#fff"/><rect x="82" y="88" width="92" height="80" rx="8" fill="#fff"/><path d="M84 116l88-16M84 138l88-16M84 160l88-16" stroke="C" stroke-width="9"/><path d="M60 204L196 52" stroke="C" stroke-width="34" stroke-linecap="round"/><path d="M60 204L196 52" stroke="#fff" stroke-width="15" stroke-linecap="round"/>',
+ "letter": '<path d="M52 112l76-60 76 60v82a16 16 0 01-16 16H68a16 16 0 01-16-16z" fill="#fff"/><rect x="82" y="78" width="92" height="84" rx="8" fill="#fff" stroke="C" stroke-width="9"/><path d="M100 104h56M100 128h34" stroke="C" stroke-width="10" stroke-linecap="round"/><path d="M54 132l74 48 74-48" fill="none" stroke="C" stroke-width="11" stroke-linejoin="round"/>',
  "mail": '<rect x="50" y="74" width="156" height="112" rx="18" fill="#fff"/><path d="M62 92l66 50 66-50" fill="none" stroke="C" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 204L196 52" stroke="C" stroke-width="34" stroke-linecap="round"/><path d="M60 204L196 52" stroke="#fff" stroke-width="15" stroke-linecap="round"/>',
  "shield": '<path d="M128 50l66 24v50c0 42-28 70-66 84-38-14-66-42-66-84V74z" fill="#fff"/><path d="M98 128l22 22 40-44" fill="none" stroke="C" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>',
  "bubble": '<path d="M76 58h104a26 26 0 0126 26v62a26 26 0 01-26 26h-52l-42 34v-34H76a26 26 0 01-26-26V84a26 26 0 0126-26z" fill="#fff"/><path d="M158 100a34 34 0 10 4 28" fill="none" stroke="C" stroke-width="14" stroke-linecap="round"/><path d="M164 84v24h-24" fill="none" stroke="C" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -22,6 +23,10 @@ MARKS = {
 def icon(c):
     h = c["hue"]; color = f"hsl({h} 72% 40%)"
     bg = f'<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="hsl({h} 78% 52%)"/><stop offset="1" stop-color="hsl({h} 74% 32%)"/></linearGradient></defs><rect width="256" height="256" fill="url(#g)"/>'
+    if c.get("group") == "adblock":       # the subject without the slash, and "NO ADS" under it
+        mark = MARKS[c["mark"]].split('<path d="M60 204L196 52"')[0].replace('"C"', f'"{color}"')
+        return bg + f'''<g transform="translate(128 90) scale(.86) translate(-128 -128)">{mark}</g>
+<rect y="176" width="256" height="80" fill="#fff"/><text x="128" y="219" font-family="Rubik" font-weight="800" font-size="54" letter-spacing="1" fill="{color}" text-anchor="middle" dominant-baseline="central">NO ADS</text>'''
     if "mark" in c:
         return bg + MARKS[c["mark"]].replace('"C"', f'"{color}"')
     name = c["title"]

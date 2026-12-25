@@ -1,7 +1,7 @@
 {
   "minVersion": "0.1",
   "class": "DepictionTabView",
-  "tintColor": "#1F2937",
+  "tintColor": "#1D9C5C",
   "tabs": [
     {
       "tabname": "Details",

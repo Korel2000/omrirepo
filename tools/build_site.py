@@ -140,6 +140,9 @@ def main():
                 local = "icons/default-hebrew.png" if group == "hebrew" else "icons/default.png"
             icon = BASE + local
             b += "\nIcon: " + icon
+        elif group == "adblock":                     # Sileo keeps icons by address: raise the number when they are redrawn
+            icon += "?v=2"
+            b = re.sub(r"^Icon:.*$", "Icon: " + icon, b, flags=re.M)
         ios = re.search(r"firmware \(>= ([\d.]+)\)", field(b, "Depends"))
         local = icon.removeprefix(BASE)
         p = packages.setdefault(pid, dict(id=pid, name=name, title=c.get("title", name), group=group, en=c.get("en", text), he=c.get("he", text),
