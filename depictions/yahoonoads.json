@@ -68,6 +68,17 @@
       "views": [
         {
           "class": "DepictionSubheaderView",
+          "title": "1.0.4",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Still see an ad? Hold two fingers on it for a second to copy a report for the developer. It holds technical names only, no email text.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSubheaderView",
           "title": "1.0.3",
           "useBoldText": true,
           "useBottomMargin": false

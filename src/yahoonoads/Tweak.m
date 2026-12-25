@@ -6,7 +6,7 @@
 #import "Match.h"
 #import "Guard.h"
 
-#define YNA_VERSION @"1.0.3"
+#define YNA_VERSION @"1.0.4"
 
 #pragma mark - Log (server and class names only, never mail content or full addresses)
 
@@ -185,6 +185,99 @@ static void YNAHookSession(Class cls) {
     });
 }
 
+#pragma mark - Report: hold two fingers on an ad to copy what it is made of (names and sizes only, never any text)
+
+static void YNADump(UIView *v, int depth, NSMutableString *out, int *left) {
+    if ((*left)-- <= 0) return;
+    CGSize s = v.bounds.size;
+    BOOL label = YNAIsLabel(v.accessibilityLabel) || ([v isKindOfClass:UILabel.class] && YNAIsLabel(((UILabel *)v).text));
+    [out appendFormat:@"%*s%s %.0fx%.0f%@%@%@\n", depth, "", class_getName(object_getClass(v)), s.width, s.height,
+        label ? @" AD-LABEL" : @"", v.layer.contents ? @" image" : @"", v.hidden ? @" hidden" : @""];
+    for (UIView *c in v.subviews) YNADump(c, depth + 1, out, left);
+}
+
+// Names of the app's own classes that have to do with ads.
+static void YNADumpClasses(NSMutableString *out) {
+    unsigned images = 0;
+    const char **image = objc_copyImageNames(&images);
+    NSString *app = NSBundle.mainBundle.bundlePath.lastPathComponent;
+    int left = 500;
+    for (unsigned i = 0; i < images; i++) {
+        if (![@(image[i]) containsString:app]) continue;
+        unsigned n = 0;
+        const char **names = objc_copyClassNamesForImage(image[i], &n);
+        for (unsigned k = 0; k < n && left > 0; k++) {
+            const char *c = names[k];
+            BOOL sdk = !strncmp(c, "GAD", 3) || !strncmp(c, "GAM", 3) || !strncmp(c, "TBL", 3) || strstr(c, "Taboola") || strstr(c, "Prebid");
+            BOOL useful = strstr(c, "View") || strstr(c, "Cell") || strstr(c, "Load") || strstr(c, "Fetch") || strstr(c, "Manager") ||
+                          strstr(c, "Request") || strstr(c, "Service") || strstr(c, "Provider") || strstr(c, "Placement") || strstr(c, "Unit");
+            if (!(sdk || yna_ad_class(c)) || !useful) continue;
+            [out appendFormat:@"%s\n", c];
+            left--;
+        }
+        free(names);
+    }
+    free(image);
+}
+
+@interface YNAReporter : NSObject <UIGestureRecognizerDelegate>
+@end
+
+@implementation YNAReporter
+- (BOOL)gestureRecognizer:(__unused UIGestureRecognizer *)a shouldRecognizeSimultaneouslyWithGestureRecognizer:(__unused UIGestureRecognizer *)b { return YES; }
+- (void)held:(UILongPressGestureRecognizer *)g {
+    if (g.state != UIGestureRecognizerStateBegan) return;
+    UIWindow *w = (UIWindow *)g.view;
+    UIView *hit = [w hitTest:[g locationInView:w] withEvent:nil];
+    NSMutableString *out = [NSMutableString stringWithFormat:@"YahooNoAds %@ report\n\n[path]\n", YNA_VERSION];
+    UIView *row = hit;
+    for (UIView *v = hit; v; v = v.superview) {
+        [out appendFormat:@"%s %.0fx%.0f\n", class_getName(object_getClass(v)), v.bounds.size.width, v.bounds.size.height];
+        if (v.bounds.size.height < w.bounds.size.height * 0.8) row = v;
+    }
+    for (UIResponder *x = hit; x; x = x.nextResponder)
+        if ([x isKindOfClass:UIViewController.class]) [out appendFormat:@"controller %s\n", class_getName(object_getClass(x))];
+    int left = 250;
+    [out appendString:@"\n[row]\n"];
+    if (row) YNADump(row, 0, out, &left);
+    [out appendString:@"\n[log]\n"];
+    NSString *dir = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+    NSString *log = [NSString stringWithContentsOfFile:[dir stringByAppendingPathComponent:@"YahooNoAds.log"] encoding:NSUTF8StringEncoding error:nil] ?: @"none";
+    NSRange last = [log rangeOfString:@"loaded " options:NSBackwardsSearch];     // this launch only
+    [out appendString:last.location == NSNotFound ? log : [log substringFromIndex:last.location]];
+    [out appendString:@"\n[classes]\n"];
+    YNADumpClasses(out);
+    UIPasteboard.generalPasteboard.string = out;
+
+    BOOL he = [NSLocale.preferredLanguages.firstObject hasPrefix:@"he"];
+    UIAlertController *a = [UIAlertController alertControllerWithTitle:@"YahooNoAds"
+        message:he ? @"הדוח הועתק. אפשר להדביק אותו עכשיו." : @"Report copied. You can paste it now." preferredStyle:UIAlertControllerStyleAlert];
+    [a addAction:[UIAlertAction actionWithTitle:he ? @"אישור" : @"OK" style:UIAlertActionStyleDefault handler:nil]];
+    UIViewController *top = w.rootViewController;
+    while (top.presentedViewController) top = top.presentedViewController;
+    [top presentViewController:a animated:YES completion:nil];
+}
+@end
+
+static void YNAStartReporter(void) {
+    static YNAReporter *reporter;
+    static NSHashTable<UIWindow *> *seen;
+    reporter = [YNAReporter new];
+    seen = [NSHashTable weakObjectsHashTable];
+    [NSNotificationCenter.defaultCenter addObserverForName:UIWindowDidBecomeKeyNotification object:nil queue:nil usingBlock:^(NSNotification *n) {
+        UIWindow *w = n.object;
+        if (![w isKindOfClass:UIWindow.class] || [seen containsObject:w]) return;
+        [seen addObject:w];
+        UILongPressGestureRecognizer *g = [[UILongPressGestureRecognizer alloc] initWithTarget:reporter action:@selector(held:)];
+        g.numberOfTouchesRequired = 2;
+        g.minimumPressDuration = 1;
+        g.allowableMovement = 40;
+        g.cancelsTouchesInView = NO;
+        g.delegate = reporter;
+        [w addGestureRecognizer:g];
+    }];
+}
+
 #pragma mark - Crash guard
 
 static NSString *YNAStatePath(void) {
@@ -223,6 +316,7 @@ __attribute__((constructor)) static void YNAInit(void) {
         YNALogOnce([NSString stringWithFormat:@"loaded %@ in Yahoo Mail %@, iOS %@, level %d", YNA_VERSION,
                     NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"],
                     NSProcessInfo.processInfo.operatingSystemVersionString, level]);
+        YNAStartReporter();
         if (level >= YNA_OFF) return;
 
         YNAHookSession(NSClassFromString(@"NSURLSession"));
