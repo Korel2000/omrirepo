@@ -5,7 +5,7 @@
 #import "Match.h"
 #import "Guard.h"
 
-#define YNA_VERSION @"1.0.1"
+#define YNA_VERSION @"1.0.2"
 
 #pragma mark - Log (server and class names only, never mail content or full addresses)
 

@@ -68,6 +68,17 @@
       "views": [
         {
           "class": "DepictionSubheaderView",
+          "title": "1.0.2",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Fixed the crash when the app opens",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSubheaderView",
           "title": "1.0.1",
           "useBoldText": true,
           "useBottomMargin": false
