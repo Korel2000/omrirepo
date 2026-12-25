@@ -79,7 +79,7 @@ def item(p):
     words = " ".join((p["id"], p["name"], p["title"], p["en"], p["he"], p["author"])).lower()
     return f'''<li data-s="{e(words)}"><a href="p/{e(p["id"])}.html"><img class="ic" src="{e(p["icon"])}" onerror="this.onerror=null;this.src='icons/default.png'" alt="" width="58" height="58" loading="lazy"><div><h3><bdi>{e(p["title"])}</bdi></h3>{both(e(p["en"]), e(p["he"]), "p")}</div></a></li>'''
 
-GROUPS = (("adblock", "Ad Blockers", "Ad Blockers"), ("tweaks", "Tweaks", "טוויקים"), ("apps", "Apps", "אפליקציות"), ("hebrew", "Hebrew translations", "תרגומים לעברית"))
+GROUPS = (("adblock", "Ad Blockers", "חוסמי פרסומות"), ("tweaks", "Tweaks", "טוויקים"), ("apps", "Apps", "אפליקציות"), ("hebrew", "Hebrew translations", "תרגומים לעברית"))
 SECTIONS = {"adblock": "Ad Blockers"}
 # Icons rising out of the box in the header: file, left %, top %, tilt.
 RISING = (("com.korel2000.messengerhebrew", 6, 20, -12), ("onlinetranslator", 37, 0, 4), ("com.korel2000.watusi3hebrew", 69, 19, 13),
