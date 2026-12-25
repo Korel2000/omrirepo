@@ -1,6 +1,6 @@
 Package: com.omri.yahoonoads
 Name: YahooNoAds
-Version: 1.0.4
+Version: 1.0.5
 Architecture: iphoneos-arm
 Description: Blocks the ads that the Yahoo Mail app shows in your inbox. Early version.
 Maintainer: Omri Guez

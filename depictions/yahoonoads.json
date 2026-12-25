@@ -68,6 +68,17 @@
       "views": [
         {
           "class": "DepictionSubheaderView",
+          "title": "1.0.5",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Closes the empty space that hidden ads left in the message list",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSubheaderView",
           "title": "1.0.4",
           "useBoldText": true,
           "useBottomMargin": false

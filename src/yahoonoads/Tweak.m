@@ -6,7 +6,11 @@
 #import "Match.h"
 #import "Guard.h"
 
-#define YNA_VERSION @"1.0.4"
+#ifdef YNA_DEBUG
+#define YNA_VERSION @"1.0.5-debug"
+#else
+#define YNA_VERSION @"1.0.5"
+#endif
 
 #pragma mark - Log (server and class names only, never mail content or full addresses)
 
@@ -53,6 +57,17 @@ static NSURLRequest *YNARequest(NSURLRequest *r) {
     return m;
 }
 
+#pragma mark - Hook helper
+
+static void YNAHook(Class cls, SEL sel, id (^make)(IMP original)) {
+    Method m = class_getInstanceMethod(cls, sel);
+    if (!m) { YNALogOnce([@"missing " stringByAppendingString:NSStringFromSelector(sel)]); return; }
+    IMP original = method_getImplementation(m);
+    IMP replacement = imp_implementationWithBlock(make(original));
+    // Adds an override if the method is only inherited, so that the superclass stays untouched.
+    if (!class_addMethod(cls, sel, replacement, method_getTypeEncoding(m))) method_setImplementation(m, replacement);
+}
+
 #pragma mark - Views: ad rows in the message list
 
 static const void *kHiddenKey = &kHiddenKey;
@@ -92,28 +107,99 @@ static BOOL YNAIsAdRow(UIView *cell) {
     return label && picture;
 }
 
+// The list asks its delegate for row heights by position, so remember where the ads are. An ad row gets 1 pt
+// and not 0: the table still makes its cell, so a message that moves to that position is noticed and shown.
+@interface YNARows : NSObject
+@property (nonatomic) NSMutableSet<NSIndexPath *> *ads;
+@property (nonatomic) NSInteger count;
+@property (nonatomic) BOOL refreshing;
+@end
+@implementation YNARows
+@end
+
+static const void *kRowsKey = &kRowsKey;
+
+static NSInteger YNARowCount(UITableView *t) {
+    NSInteger n = 0, sections = t.numberOfSections;
+    for (NSInteger i = 0; i < sections; i++) n += [t numberOfRowsInSection:i];
+    return n;
+}
+
+static void YNAHookHeights(id delegate) {
+    static NSMutableSet *done;
+    if (!done) done = [NSMutableSet set];
+    Class cls = [delegate class];
+    if (!cls || [done containsObject:cls]) return;
+    [done addObject:cls];
+    for (NSString *name in @[@"tableView:heightForRowAtIndexPath:", @"tableView:estimatedHeightForRowAtIndexPath:"]) {
+        SEL sel = NSSelectorFromString(name);
+        BOOL has = class_getInstanceMethod(cls, sel) != NULL;
+        YNALogOnce([NSString stringWithFormat:@"%@ %@ %d", NSStringFromClass(cls), name, has]);
+        if (!has) continue;
+        YNAHook(cls, sel, ^id(IMP orig) {
+            return ^CGFloat(id me, UITableView *t, NSIndexPath *path) {
+                YNARows *rows = objc_getAssociatedObject(t, kRowsKey);
+                if (path && [rows.ads containsObject:path]) return 1;
+                return ((CGFloat (*)(id, SEL, id, id))orig)(me, sel, t, path);
+            };
+        });
+    }
+}
+
+static void YNARefreshHeights(UITableView *t, YNARows *rows) {
+    if (rows.refreshing) return;
+    rows.refreshing = YES;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        rows.refreshing = NO;
+        if (!t.window) { [t reloadData]; return; }      // never leave a message at an old ad height
+        [UIView performWithoutAnimation:^{
+            @try { [t beginUpdates]; [t endUpdates]; }
+            @catch (NSException *e) { YNALogOnce([@"heights: " stringByAppendingString:e.name]); [t reloadData]; }
+        }];
+    });
+}
+
+static void YNACollapse(UIView *cell, BOOL ad) {
+    if (![cell isKindOfClass:UITableViewCell.class]) return;
+    UIView *v = cell.superview;
+    while (v && ![v isKindOfClass:UITableView.class]) v = v.superview;
+    UITableView *t = (UITableView *)v;
+    YNARows *rows = t ? objc_getAssociatedObject(t, kRowsKey) : nil;
+    if (!t || (!ad && !rows.ads.count)) return;
+    NSIndexPath *path = [t indexPathForCell:(UITableViewCell *)cell];
+    if (!path) return;
+    if (!rows) {
+        rows = [YNARows new];
+        rows.ads = [NSMutableSet set];
+        rows.count = YNARowCount(t);
+        objc_setAssociatedObject(t, kRowsKey, rows, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        YNAHookHeights(t.delegate);
+    }
+    NSInteger count = YNARowCount(t);
+    if (count != rows.count) {                      // rows were added or removed: the positions are stale
+        rows.count = count;
+        BOOL any = rows.ads.count > 0;
+        [rows.ads removeAllObjects];
+        if (any && !ad) { YNARefreshHeights(t, rows); return; }
+    }
+    if (ad == [rows.ads containsObject:path]) return;
+    if (ad) [rows.ads addObject:path]; else [rows.ads removeObject:path];
+    YNARefreshHeights(t, rows);
+}
+
 static void YNACheckCell(UIView *cell, UIView *content) {
     if (!cell.window) return;
     const char *name = class_getName(object_getClass(cell));
     YNALogOnce([@"cell " stringByAppendingString:@(name)]);
     BOOL ad = YNAIsAdRow(cell), was = objc_getAssociatedObject(cell, kHiddenKey) != nil;
+    YNACollapse(cell, ad);
     if (ad == was) return;
     // Cells are reused for real messages, so undo everything when the row stops being an ad.
     content.hidden = ad;
     cell.userInteractionEnabled = !ad;
+    cell.clipsToBounds = ad;
     objc_setAssociatedObject(cell, kHiddenKey, ad ? @YES : nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     if (ad) YNALogOnce([@"hidden cell " stringByAppendingString:@(name)]);
-}
-
-#pragma mark - Hooks
-
-static void YNAHook(Class cls, SEL sel, id (^make)(IMP original)) {
-    Method m = class_getInstanceMethod(cls, sel);
-    if (!m) { YNALogOnce([@"missing " stringByAppendingString:NSStringFromSelector(sel)]); return; }
-    IMP original = method_getImplementation(m);
-    IMP replacement = imp_implementationWithBlock(make(original));
-    // Adds an override if the method is only inherited, so that the superclass stays untouched.
-    if (!class_addMethod(cls, sel, replacement, method_getTypeEncoding(m))) method_setImplementation(m, replacement);
 }
 
 // Everything else that loads from an ad server, whatever way the task was made.
@@ -259,7 +345,64 @@ static void YNADumpClasses(NSMutableString *out) {
 }
 @end
 
+#ifdef YNA_DEBUG
+// Diagnostic build only: a visible button that shares the report as a file.
+@interface YNADebugButton : UIButton
+@end
+@implementation YNADebugButton
+- (void)tapped {
+    UIWindow *w = self.window;
+    NSMutableString *out = [NSMutableString stringWithFormat:@"YahooNoAds %@ report\n\n[log]\n", YNA_VERSION];
+    NSString *dir = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+    [out appendString:[NSString stringWithContentsOfFile:[dir stringByAppendingPathComponent:@"YahooNoAds.log"] encoding:NSUTF8StringEncoding error:nil] ?: @"none"];
+    for (UIWindow *x in w.windowScene.windows) {
+        int left = 1500;
+        [out appendFormat:@"\n[window %s root %s]\n", class_getName(object_getClass(x)), class_getName(object_getClass(x.rootViewController))];
+        if (!x.hidden) YNADump(x, 0, out, &left);
+    }
+    [out appendString:@"\n[classes]\n"];
+    YNADumpClasses(out);
+    NSURL *file = [NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:@"YahooNoAds-report.txt"]];
+    BOOL saved = [out writeToURL:file atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    UIPasteboard.generalPasteboard.string = out;
+    UIActivityViewController *share = [[UIActivityViewController alloc] initWithActivityItems:@[saved ? file : out] applicationActivities:nil];
+    share.popoverPresentationController.sourceView = self;
+    UIViewController *top = w.rootViewController;
+    while (top.presentedViewController) top = top.presentedViewController;
+    [top presentViewController:share animated:YES completion:nil];
+    [self setTitle:@"\u05D4\u05D5\u05E2\u05EA\u05E7" forState:UIControlStateNormal];     // "copied"
+}
+@end
+
+static void YNAStartDebugButton(void) {
+    static YNADebugButton *button;
+    [NSTimer scheduledTimerWithTimeInterval:2 repeats:YES block:^(__unused NSTimer *t) {
+        UIWindow *target = nil;
+        for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+            if (![scene isKindOfClass:UIWindowScene.class] || scene.activationState != UISceneActivationStateForegroundActive) continue;
+            for (UIWindow *w in ((UIWindowScene *)scene).windows)
+                if (!w.hidden && w.rootViewController && w.windowLevel == UIWindowLevelNormal && (w.isKeyWindow || !target)) target = w;
+        }
+        if (!target) return;
+        if (!button) {
+            button = [YNADebugButton buttonWithType:UIButtonTypeCustom];
+            [button setTitle:@"\u05D3\u05D5\u05D7" forState:UIControlStateNormal];     // "report"
+            button.titleLabel.font = [UIFont boldSystemFontOfSize:17];
+            button.backgroundColor = UIColor.systemRedColor;
+            button.layer.cornerRadius = 32;
+            [button addTarget:button action:@selector(tapped) forControlEvents:UIControlEventTouchUpInside];
+        }
+        button.frame = CGRectMake(target.bounds.size.width - 76, target.bounds.size.height * 0.62, 64, 64);
+        if (button.superview != target) [target addSubview:button];
+        [target bringSubviewToFront:button];
+    }];
+}
+#endif
+
 static void YNAStartReporter(void) {
+#ifdef YNA_DEBUG
+    YNAStartDebugButton();
+#endif
     static YNAReporter *reporter;
     static NSHashTable<UIWindow *> *seen;
     reporter = [YNAReporter new];
@@ -351,6 +494,16 @@ __attribute__((constructor)) static void YNAInit(void) {
             };
         });
         SEL size = @selector(systemLayoutSizeFittingSize:withHorizontalFittingPriority:verticalFittingPriority:);
+        // Yahoo's own ad rows may measure themselves in their own class.
+        for (NSString *name in @[@"MailTine.YMUItemListLargeAdCell", @"MailTine.YMUItemListSmallAdCell", @"MailTine.GamepadInlineAdCell",
+                                 @"MailTine.TOMPremiumAdCellOrbit", @"MailTine.TopOfMessageSmallAdCell",
+                                 @"MailTine.TopOfMessageSponsoredEventAdCell", @"YMUAdViewCell"]) {
+            Class cls = NSClassFromString(name);
+            if (![cls isSubclassOfClass:table]) continue;
+            YNAHook(cls, size, ^id(__unused IMP orig) {
+                return ^CGSize(__unused id me, CGSize target, __unused float h, __unused float v) { return CGSizeMake(target.width, 1); };
+            });
+        }
         YNAHook(table, size, ^id(IMP orig) {
             return ^CGSize(UITableViewCell *me, CGSize target, float h, float v) {
                 CGSize x = ((CGSize (*)(id, SEL, CGSize, float, float))orig)(me, size, target, h, v);
