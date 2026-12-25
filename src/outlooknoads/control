@@ -1,6 +1,6 @@
 Package: com.omri.outlooknoads
 Name: OutlookNoAds
-Version: 1.0.2
+Version: 1.0.3
 Architecture: iphoneos-arm
 Description: Blocks the ads that the Microsoft Outlook app shows in your inbox. Early version.
 Maintainer: Omri Guez

@@ -68,6 +68,17 @@
       "views": [
         {
           "class": "DepictionSubheaderView",
+          "title": "1.0.3",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Signed again, to make sure that the tweak loads\n- Blocks Google ads and more ad requests\n- Closes the empty space that hidden ads leave\n- Still see an ad? Hold two fingers on it for a second to copy a report for the developer. It holds technical names only, no email text.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSubheaderView",
           "title": "1.0.2",
           "useBoldText": true,
           "useBottomMargin": false
