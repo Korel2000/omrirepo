@@ -6,7 +6,7 @@
 - index.html and p/<package>.html: the website.
 Texts come from tools/catalog.py; a package that is not there uses its own name and description.
 """
-import html, json, os, re, shutil, sys
+import hashlib, html, json, os, re, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from catalog import CATALOG
 
@@ -140,8 +140,9 @@ def main():
                 local = "icons/default-hebrew.png" if group == "hebrew" else "icons/default.png"
             icon = BASE + local
             b += "\nIcon: " + icon
-        elif group == "adblock":                     # Sileo keeps icons by address: raise the number when they are redrawn
-            icon += "?v=2"
+        file = icon.removeprefix(BASE).split("?")[0]
+        if icon.startswith(BASE) and os.path.exists(file):   # Sileo keeps icons by address: a new picture gets a new one
+            icon = BASE + file + "?v=" + hashlib.md5(open(file, "rb").read()).hexdigest()[:8]
             b = re.sub(r"^Icon:.*$", "Icon: " + icon, b, flags=re.M)
         ios = re.search(r"firmware \(>= ([\d.]+)\)", field(b, "Depends"))
         local = icon.removeprefix(BASE)
