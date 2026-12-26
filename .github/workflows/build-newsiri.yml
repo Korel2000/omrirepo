@@ -7,9 +7,16 @@ on:
 permissions:
   contents: write
 
+# Serialize all macOS/Theos builds so they don't compete for the limited
+# macOS runners and cancel each other while queued.
+concurrency:
+  group: macos-theos-build
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: macos-15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -24,15 +31,15 @@ jobs:
         with:
           name: NewSiri-deb
           path: src/newsiri/packages/*.deb
-      - name: Keep the .deb in built/
+      - name: Publish the .deb to debs/
         working-directory: ${{ github.workspace }}
         run: |
-          mkdir -p built
-          cp src/newsiri/packages/*.deb built/
+          mkdir -p debs
+          cp src/newsiri/packages/*.deb debs/
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add built
+          git add debs
           git diff --cached --quiet && exit 0
-          git commit -m "Built newsiri"
-          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
+          git commit -m "Publish newsiri"
+          for i in 1 2 3 4 5; do git pull --rebase origin main && git push && exit 0; sleep 5; done
           exit 1

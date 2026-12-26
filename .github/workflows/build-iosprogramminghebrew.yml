@@ -6,9 +6,13 @@ on:
       - 'src/iosprogramminghebrew/**'
 permissions:
   contents: write
+concurrency:
+  group: macos-theos-build
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Install Theos
@@ -24,15 +28,15 @@ jobs:
         with:
           name: IOSProgrammingHebrew-deb
           path: src/iosprogramminghebrew/packages/*.deb
-      - name: Keep the .deb in built/
+      - name: Publish the .deb to debs/
         working-directory: ${{ github.workspace }}
         run: |
-          mkdir -p built
-          cp src/iosprogramminghebrew/packages/*.deb built/
+          mkdir -p debs
+          cp src/iosprogramminghebrew/packages/*.deb debs/
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add built
+          git add debs
           git diff --cached --quiet && exit 0
-          git commit -m "Built iosprogramminghebrew"
-          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
+          git commit -m "Publish iosprogramminghebrew"
+          for i in 1 2 3 4 5; do git pull --rebase origin main && git push && exit 0; sleep 5; done
           exit 1

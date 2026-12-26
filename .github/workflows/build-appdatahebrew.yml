@@ -5,9 +5,13 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: macos-theos-build
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: macos-15
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: src/appdatahebrew
@@ -19,15 +23,15 @@ jobs:
         with:
           name: AppDataHebrew-deb
           path: src/appdatahebrew/packages/*.deb
-      - name: Keep the .deb in built/
+      - name: Publish the .deb to debs/
         working-directory: ${{ github.workspace }}
         run: |
-          mkdir -p built
-          cp src/appdatahebrew/packages/*.deb built/
+          mkdir -p debs
+          cp src/appdatahebrew/packages/*.deb debs/
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add built
+          git add debs
           git diff --cached --quiet && exit 0
-          git commit -m "Built appdatahebrew"
-          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
+          git commit -m "Publish appdatahebrew"
+          for i in 1 2 3 4 5; do git pull --rebase origin main && git push && exit 0; sleep 5; done
           exit 1
