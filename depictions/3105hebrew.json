@@ -49,6 +49,15 @@
           "class": "DepictionTableTextView",
           "title": "תאימות",
           "text": "iOS 15.0+"
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Support · תמיכה",
+          "action": "https://github.com/Korel2000/omrirepo/issues",
+          "openExternal": true
         }
       ],
       "class": "DepictionStackView"
@@ -99,6 +108,15 @@
           "class": "DepictionTableTextView",
           "title": "Compatibility",
           "text": "iOS 15.0+"
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Support · תמיכה",
+          "action": "https://github.com/Korel2000/omrirepo/issues",
+          "openExternal": true
         }
       ],
       "class": "DepictionStackView"

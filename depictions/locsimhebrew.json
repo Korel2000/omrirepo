@@ -31,6 +31,15 @@
           "class": "DepictionMarkdownView",
           "markdown": "Translation by Omri Guez.",
           "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Support · תמיכה",
+          "action": "https://github.com/Korel2000/omrirepo/issues",
+          "openExternal": true
         }
       ]
     },
@@ -42,6 +51,15 @@
           "class": "DepictionTableTextView",
           "title": "Version",
           "text": "1.0"
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Support · תמיכה",
+          "action": "https://github.com/Korel2000/omrirepo/issues",
+          "openExternal": true
         }
       ]
     }

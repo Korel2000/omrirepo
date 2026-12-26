@@ -68,6 +68,15 @@
           "class": "DepictionMarkdownView",
           "markdown": "Regitela by ichitaso, based on worse_query by forcequit (GPLv3). Repackaged for rootless jailbreaks by Omri Guez.",
           "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Support · תמיכה",
+          "action": "https://github.com/Korel2000/omrirepo/issues",
+          "openExternal": true
         }
       ]
     },
@@ -79,6 +88,15 @@
           "class": "DepictionTableTextView",
           "title": "Version",
           "text": "1.0.1"
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Support · תמיכה",
+          "action": "https://github.com/Korel2000/omrirepo/issues",
+          "openExternal": true
         }
       ]
     }

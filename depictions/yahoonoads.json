@@ -59,6 +59,15 @@
           "class": "DepictionMarkdownView",
           "markdown": "Omri Guez\n\nAd server list based on the public block lists of [AdGuard](https://github.com/AdguardTeam/AdguardFilters) and [StevenBlack](https://github.com/StevenBlack/hosts).",
           "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Support · תמיכה",
+          "action": "https://github.com/Korel2000/omrirepo/issues",
+          "openExternal": true
         }
       ]
     },
@@ -131,6 +140,15 @@
           "class": "DepictionMarkdownView",
           "markdown": "- First release",
           "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Support · תמיכה",
+          "action": "https://github.com/Korel2000/omrirepo/issues",
+          "openExternal": true
         }
       ]
     }

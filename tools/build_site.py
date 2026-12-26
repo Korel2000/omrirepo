@@ -16,6 +16,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from catalog import CATALOG, SHOTS
 
 BASE = "https://korel2000.github.io/omrirepo/"
+SUPPORT_URL = "https://github.com/Korel2000/omrirepo/issues"
+SUPPORT_TITLE = "Support \u00b7 \u05ea\u05de\u05d9\u05db\u05d4"
 e = lambda s: html.escape(str(s), quote=True)
 
 def field(block, name):
@@ -121,6 +123,8 @@ def sileo_page(p):
                  {"class": "DepictionTableTextView", "title": version, "text": p["version"]}]
         if p["author"]:
             views.append({"class": "DepictionTableTextView", "title": author, "text": p["author"]})
+        views.append({"class": "DepictionTableButtonView", "title": SUPPORT_TITLE,
+                      "action": SUPPORT_URL, "openExternal": True})
         return {"tabname": name, "class": "DepictionStackView", "views": views}
     return {"minVersion": "0.1", "class": "DepictionTabView", "tintColor": "#0B4FD0",
             "tabs": [tab("עברית", p["he"], "גרסה", "יוצר"), tab("English", p["en"], "Version", "Author")]}

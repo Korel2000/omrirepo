@@ -40,6 +40,15 @@
           "class": "DepictionTableTextView",
           "title": "קטגוריה",
           "text": "Localization"
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Support · תמיכה",
+          "action": "https://github.com/Korel2000/omrirepo/issues",
+          "openExternal": true
         }
       ],
       "class": "DepictionStackView"
@@ -82,6 +91,15 @@
           "class": "DepictionTableTextView",
           "title": "Section",
           "text": "Localization"
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Support · תמיכה",
+          "action": "https://github.com/Korel2000/omrirepo/issues",
+          "openExternal": true
         }
       ],
       "class": "DepictionStackView"

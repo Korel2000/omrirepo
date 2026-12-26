@@ -63,6 +63,15 @@
           "class": "DepictionMarkdownView",
           "markdown": "- An internet connection is required.\n- Text shown in the selected apps is sent to online translation servers (Microsoft / Google).\n- It does not work in Apple's system apps, or on text drawn with SwiftUI or custom rendering libraries.\n- Tip: tap the translate button at the top of this page in Sileo to read this description in your own language.",
           "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Support · תמיכה",
+          "action": "https://github.com/Korel2000/omrirepo/issues",
+          "openExternal": true
         }
       ]
     },
@@ -573,6 +582,15 @@
           "class": "DepictionMarkdownView",
           "markdown": "- Settings interface in 7 languages",
           "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableButtonView",
+          "title": "Support · תמיכה",
+          "action": "https://github.com/Korel2000/omrirepo/issues",
+          "openExternal": true
         }
       ]
     }

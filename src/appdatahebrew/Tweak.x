@@ -21,9 +21,22 @@ static NSSet<NSString *> *gGenericKeys;   // words that also appear in other Set
 static BOOL gIsPreferences = NO;
 static NSMutableDictionary<NSString *, NSNumber *> *gClassContextCache;
 
+#pragma mark - Language gate
+
+// Only translate to Hebrew when Hebrew is the active language. Without this the
+// tweak replaces strings unconditionally, so switching the device language away
+// from Hebrew still shows Hebrew ("stuck on Hebrew").
+static BOOL gHebrewActive = YES;
+
+static void ADHRefreshLanguage(void) {
+    NSString *lang = [[NSLocale preferredLanguages] firstObject] ?: @"";
+    gHebrewActive = [lang hasPrefix:@"he"];
+}
+
 #pragma mark - Lookup
 
 static NSString *ADHKeyForLine(NSString *line) {
+    if (!gHebrewActive) return nil; // language gate: leave the original untouched
     NSString *trimmed = [line stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
     if (trimmed.length == 0) return nil;
     if (gTranslations[trimmed]) return trimmed;
@@ -241,6 +254,11 @@ static void ADHAddCreditRow(UIViewController *vc) {
     @autoreleasepool {
         gIsPreferences = [[NSBundle mainBundle].bundleIdentifier isEqualToString:@"com.apple.Preferences"];
         gClassContextCache = [NSMutableDictionary dictionary];
+
+        // Respect the active language; re-check if it changes in-process.
+        ADHRefreshLanguage();
+        [[NSNotificationCenter defaultCenter] addObserverForName:NSCurrentLocaleDidChangeNotification
+            object:nil queue:nil usingBlock:^(NSNotification *n){ ADHRefreshLanguage(); }];
 
         gTranslations = @{
             // Original dictionary

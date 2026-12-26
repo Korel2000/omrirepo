@@ -18,6 +18,15 @@ static NSDictionary *gDict;
 static NSMutableSet *gLogged;
 static BOOL gActive = NO;
 
+// Language gate: only translate when Hebrew is the active language, so switching
+// the device language away from Hebrew restores the original strings.
+static BOOL gHebrewActive = YES;
+static BOOL gLangInit = NO;
+static void IPHRefreshLanguage(void) {
+    NSString *l = [[NSLocale preferredLanguages] firstObject] ?: @"";
+    gHebrewActive = [l hasPrefix:@"he"];
+}
+
 static BOOL targetLoaded(void) {
     if (gActive) return YES;
     uint32_t n = _dyld_image_count();
@@ -33,6 +42,13 @@ static BOOL targetLoaded(void) {
 
 static NSString *tr(NSString *s) {
     if (![s isKindOfClass:[NSString class]] || s.length == 0 || !targetLoaded()) return s;
+    if (!gLangInit) {
+        gLangInit = YES;
+        IPHRefreshLanguage();
+        [[NSNotificationCenter defaultCenter] addObserverForName:NSCurrentLocaleDidChangeNotification
+            object:nil queue:nil usingBlock:^(NSNotification *n){ IPHRefreshLanguage(); }];
+    }
+    if (!gHebrewActive) return s; // language gate: leave the original untouched
     NSString *k = [s stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
     NSString *h = gDict[k];
     if (h.length) return h;
