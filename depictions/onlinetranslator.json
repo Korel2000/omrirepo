@@ -38,7 +38,7 @@
         {
           "class": "DepictionTableTextView",
           "title": "Version",
-          "text": "1.13.14"
+          "text": "1.13.15"
         },
         {
           "class": "DepictionTableTextView",
@@ -79,6 +79,19 @@
       "tabname": "Changes",
       "class": "DepictionStackView",
       "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.13.15",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Settings are now read through the system preferences service first (always the latest value) instead of the file on disk, which is written late and can be stale. Fixes a changed language not being picked up.\n- An app that was in the background when the language changed re-reads the settings when it returns."
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
         {
           "class": "DepictionSubheaderView",
           "title": "1.13.14",
