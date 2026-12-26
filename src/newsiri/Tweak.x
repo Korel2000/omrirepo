@@ -50,8 +50,7 @@
 
 #pragma mark - UI process: stream + overlay
 
-%group UI
-
+// Plain function (no hooks here), so it lives outside any %group.
 static void AURHandleQuery(NSString *query) {
     AUROverlayWindow *ui = AUROverlayWindow.shared;
     [ui beginStreaming];
@@ -63,8 +62,6 @@ static void AURHandleQuery(NSString *query) {
         }];
 }
 
-%end  // UI
-
 #pragma mark - init
 
 %ctor {
@@ -73,7 +70,6 @@ static void AURHandleQuery(NSString *query) {
         %init(Backend);
     } else {
         // Any injected UI process that owns the active Siri scene.
-        %init(UI);
         [AURBridge startListeningWithHandler:^(NSString *q){ AURHandleQuery(q); }];
     }
 }
