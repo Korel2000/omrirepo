@@ -20,7 +20,8 @@ typedef NS_ENUM(NSInteger, AURService) {
 @property (nonatomic, copy)   NSString *apiKey;
 @property (nonatomic, copy)   NSString *model;         // gemini-2.0-flash / gpt-4o-mini
 @property (nonatomic, copy)   NSString *systemPrompt;
-@property (nonatomic, copy)   NSString *triggerWord;   // "" = route everything
+@property (nonatomic, copy)   NSString *triggerWord;   // custom word (preset 3)
+@property (nonatomic, assign) NSInteger triggerPreset; // 0 off, 1 Gemini, 2 ChatGPT, 3 custom
 
 + (instancetype)shared;
 

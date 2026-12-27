@@ -4,14 +4,9 @@
       cell = "PSGroupCell";
     },
     {
-      cell = "PSSegmentCell";
+      cell = "PSLinkCell";
       label = "Language";
-      key = "uiLang";
-      default = 0;
-      defaults = "com.omri.newsiri";
-      PostNotification = "com.omri.newsiri/uiLang";
-      validTitles = ( "English", "עברית" );
-      validValues  = ( 0, 1 );
+      detail = "NewSiriLanguageController";
     },
     {
       cell = "PSGroupCell";
@@ -63,23 +58,40 @@
       cell = "PSGroupCell";
     },
     {
-      cell = "PSEditTextCell";
+      cell = "PSSegmentCell";
       label = "Trigger word";
+      key = "triggerPreset";
+      default = 0;
+      defaults = "com.omri.newsiri";
+      PostNotification = "com.omri.newsiri/prefsChanged";
+      validTitles = ( "Off", "Gemini", "ChatGPT", "Custom" );
+      validValues  = ( 0, 1, 2, 3 );
+    },
+    {
+      cell = "PSEditTextCell";
+      label = "Custom word";
       key = "triggerWord";
       defaults = "com.omri.newsiri";
       PostNotification = "com.omri.newsiri/prefsChanged";
-      placeholder = "empty = route everything";
-    },
-    {
-      cell = "PSEditTextCell";
-      label = "Model";
-      key = "model";
-      defaults = "com.omri.newsiri";
-      PostNotification = "com.omri.newsiri/prefsChanged";
-      placeholder = "gemini-2.0-flash";
+      placeholder = "used when Custom is selected";
     },
     {
       cell = "PSGroupCell";
+      footerText = "Off sends everything Siri does not handle to the AI. Gemini or ChatGPT route only when you start with Hey Gemini or Hey ChatGPT. Custom uses your own word above.";
+    },
+    {
+      cell = "PSSegmentCell";
+      label = "Model";
+      key = "modelTier";
+      default = 0;
+      defaults = "com.omri.newsiri";
+      PostNotification = "com.omri.newsiri/prefsChanged";
+      validTitles = ( "Fast", "Pro" );
+      validValues  = ( 0, 1 );
+    },
+    {
+      cell = "PSGroupCell";
+      footerText = "Fast is cheaper and quicker; Pro is smarter. The exact model is chosen automatically for the selected service.";
     },
     {
       cell = "PSButtonCell";

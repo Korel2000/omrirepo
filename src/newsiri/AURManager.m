@@ -39,34 +39,57 @@ static NSString *const kPrefsChanged = @"com.omri.newsiri/prefsChanged";
     self.advancedMode = d[@"advancedMode"] ? [d[@"advancedMode"] boolValue] : YES;
     self.service      = (AURService)[d[@"service"] integerValue];
     self.apiKey       = d[@"apiKey"] ?: @"";
-    self.triggerWord  = d[@"triggerWord"] ?: @"";
+    self.triggerWord   = d[@"triggerWord"] ?: @"";
+    self.triggerPreset = [d[@"triggerPreset"] integerValue];
     self.systemPrompt = d[@"systemPrompt"] ?:
         @"You are a concise, helpful voice assistant. Reply in the user's language, in 1-3 short sentences unless asked for detail.";
-    self.model        = d[@"model"] ?:
-        (self.service == AURServiceGemini ? @"gemini-2.0-flash" : @"gpt-4o-mini");
+    // Model is chosen as a tier (0 = Fast, 1 = Pro) and mapped to the right
+    // model string for the selected service.
+    NSInteger tier = [d[@"modelTier"] integerValue];
+    if (self.service == AURServiceGemini)
+        self.model = (tier >= 1) ? @"gemini-2.5-pro" : @"gemini-2.0-flash";
+    else
+        self.model = (tier >= 1) ? @"gpt-4o" : @"gpt-4o-mini";
 }
 
 - (void)resetContext { [self.history removeAllObjects]; }
 
 #pragma mark - Routing
 
+// Wake phrases for the current preset. Empty array = no trigger (route all).
+// Presets accept both English and Hebrew ("Hey"/"היי") forms.
+- (NSArray<NSString *> *)triggerPhrases {
+    switch (self.triggerPreset) {
+        case 1: return @[@"hey gemini", @"היי gemini", @"hi gemini", @"gemini"];
+        case 2: return @[@"hey chatgpt", @"היי chatgpt", @"hi chatgpt", @"chatgpt", @"hey gpt"];
+        case 3: return self.triggerWord.length ? @[self.triggerWord] : @[];
+        default: return @[];
+    }
+}
+
+// Longest matching phrase at the start of the utterance, or nil.
+- (NSString *)matchedPhrase:(NSString *)utterance {
+    NSString *low = utterance.lowercaseString;
+    NSString *best = nil;
+    for (NSString *p in [self triggerPhrases]) {
+        if (p.length && [low hasPrefix:p.lowercaseString] && p.length > best.length) best = p;
+    }
+    return best;
+}
+
 - (BOOL)shouldRoute:(NSString *)utterance {
     if (!self.enabled || self.apiKey.length == 0 || utterance.length == 0) return NO;
-    if (self.triggerWord.length > 0) {
-        return [utterance.lowercaseString hasPrefix:self.triggerWord.lowercaseString];
-    }
-    return YES;
+    NSArray *phrases = [self triggerPhrases];
+    if (phrases.count == 0) return YES;           // "Off" -> route everything
+    return [self matchedPhrase:utterance] != nil; // otherwise require the wake phrase
 }
 
 - (NSString *)stripTrigger:(NSString *)u {
-    if (self.triggerWord.length == 0) return u;
-    NSRange r = [u.lowercaseString rangeOfString:self.triggerWord.lowercaseString];
-    if (r.location == 0) {
-        NSString *rest = [u substringFromIndex:NSMaxRange(r)];
-        return [rest stringByTrimmingCharactersInSet:
-                [NSCharacterSet characterSetWithCharactersInString:@" ,.-"]];
-    }
-    return u;
+    NSString *p = [self matchedPhrase:u];
+    if (!p) return u;
+    NSString *rest = [u substringFromIndex:p.length];
+    return [rest stringByTrimmingCharactersInSet:
+            [NSCharacterSet characterSetWithCharactersInString:@" ,.-"]];
 }
 
 #pragma mark - Streaming ask

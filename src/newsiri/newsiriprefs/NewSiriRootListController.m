@@ -9,49 +9,103 @@
 #import <Preferences/PSSpecifier.h>
 #import <notify.h>
 
+static NSInteger NSCurrentUILang(void) {
+    CFPreferencesAppSynchronize(CFSTR("com.omri.newsiri"));
+    NSNumber *v = (__bridge_transfer NSNumber *)
+        CFPreferencesCopyAppValue(CFSTR("uiLang"), CFSTR("com.omri.newsiri"));
+    if (v) return v.integerValue;                      // 0 = English, 1 = Hebrew
+    return [[[NSLocale preferredLanguages] firstObject] hasPrefix:@"he"] ? 1 : 0;
+}
+
+#pragma mark - Language picker (the "Language" button opens this list)
+
+@interface NewSiriLanguageController : PSListController
+@end
+
+@implementation NewSiriLanguageController
+
+- (NSArray *)specifiers {
+    if (!_specifiers) {
+        NSMutableArray *s = [NSMutableArray array];
+        [s addObject:[PSSpecifier emptyGroupSpecifier]];
+        NSArray *langs = @[ @{@"name": @"English", @"val": @0},
+                            @{@"name": @"עברית",   @"val": @1} ];
+        for (NSDictionary *l in langs) {
+            PSSpecifier *sp = [PSSpecifier preferenceSpecifierNamed:l[@"name"]
+                target:self set:NULL get:NULL detail:Nil cell:PSLinkCell edit:Nil];
+            [sp setProperty:l[@"val"] forKey:@"langVal"];
+            [s addObject:sp];
+        }
+        _specifiers = s;
+    }
+    return _specifiers;
+}
+
+- (void)viewWillAppear:(BOOL)animated {
+    [super viewWillAppear:animated];
+    BOOL he = (NSCurrentUILang() == 1);
+    self.title = he ? @"שפה" : @"Language";
+    self.view.semanticContentAttribute = he
+        ? UISemanticContentAttributeForceRightToLeft
+        : UISemanticContentAttributeForceLeftToRight;
+    [self.table reloadData];
+}
+
+- (UITableViewCell *)tableView:(UITableView *)tv cellForRowAtIndexPath:(NSIndexPath *)ip {
+    UITableViewCell *cell = [super tableView:tv cellForRowAtIndexPath:ip];
+    PSSpecifier *sp = [self specifierAtIndexPath:ip];
+    NSNumber *v = [sp propertyForKey:@"langVal"];
+    if (v) cell.accessoryType = (v.integerValue == NSCurrentUILang())
+        ? UITableViewCellAccessoryCheckmark : UITableViewCellAccessoryNone;
+    return cell;
+}
+
+- (void)tableView:(UITableView *)tv didSelectRowAtIndexPath:(NSIndexPath *)ip {
+    [tv deselectRowAtIndexPath:ip animated:YES];
+    PSSpecifier *sp = [self specifierAtIndexPath:ip];
+    NSNumber *v = [sp propertyForKey:@"langVal"];
+    if (!v) return;
+    CFPreferencesSetAppValue(CFSTR("uiLang"), (__bridge CFNumberRef)v, CFSTR("com.omri.newsiri"));
+    CFPreferencesAppSynchronize(CFSTR("com.omri.newsiri"));
+    notify_post("com.omri.newsiri/uiLang");
+    [tv reloadData];
+    [self.navigationController popViewControllerAnimated:YES];
+}
+
+@end
+
+#pragma mark - Root
+
 @interface NewSiriRootListController : PSListController
 @end
 
 @implementation NewSiriRootListController
 
-#pragma mark - Language
-
-// uiLang pref: 0 = English, 1 = Hebrew. Unset -> follow the device language.
-- (BOOL)isHebrew {
-    CFPreferencesAppSynchronize(CFSTR("com.omri.newsiri"));
-    NSNumber *v = (__bridge_transfer NSNumber *)
-        CFPreferencesCopyAppValue(CFSTR("uiLang"), CFSTR("com.omri.newsiri"));
-    if (v) return v.integerValue == 1;
-    return [[[NSLocale preferredLanguages] firstObject] hasPrefix:@"he"];
-}
+- (BOOL)isHebrew { return NSCurrentUILang() == 1; }
 
 - (NSDictionary *)hebrewStrings {
     return @{
         @"Language": @"שפה",
         @"Enabled": @"מופעל",
         @"Mode": @"מצב",
-        @"Managed": @"מנוהל",
-        @"Advanced": @"מתקדם",
         @"Select service": @"בחירת שירות",
         @"API key": @"מפתח API",
         @"Trigger word": @"מילת הפעלה",
+        @"Custom word": @"מילה מותאמת",
         @"Model": @"מודל",
         @"Reset chat context": @"איפוס הקשר השיחה",
         @"Credits": @"קרדיטים",
-        @"empty = route everything": @"ריק = נתב הכול",
+        @"used when Custom is selected": @"בשימוש כשנבחר Custom",
         @"Advanced lets you pick the service and enter your own API key. Managed uses the built-in relay.":
             @"מצב מתקדם מאפשר לבחור שירות ולהזין מפתח API משלך. מצב מנוהל משתמש בממסר המובנה.",
         @"Your key is stored locally in com.omri.newsiri.plist and is never sent anywhere except the provider.":
             @"המפתח נשמר מקומית ב-com.omri.newsiri.plist ולא נשלח לשום מקום מלבד הספק.",
+        @"Off sends everything Siri does not handle to the AI. Gemini or ChatGPT route only when you start with Hey Gemini or Hey ChatGPT. Custom uses your own word above.":
+            @"Off שולח ל-AI כל מה ש-Siri לא מטפל בו. Gemini או ChatGPT מנתבים רק כשמתחילים ב-\"היי Gemini\" או \"היי ChatGPT\". Custom משתמש במילה שלך למעלה.",
+        @"Fast is cheaper and quicker; Pro is smarter. The exact model is chosen automatically for the selected service.":
+            @"מהיר זול ומהיר יותר; Pro חכם יותר. המודל המדויק נבחר אוטומטית לפי השירות.",
     };
 }
-
-- (NSString *)L:(NSString *)en {
-    if (![self isHebrew] || en.length == 0) return en;
-    return [self hebrewStrings][en] ?: en;
-}
-
-#pragma mark - Specifiers
 
 - (NSArray *)specifiers {
     if (!_specifiers) {
@@ -66,25 +120,14 @@
 - (void)localize:(NSArray *)specs {
     NSDictionary *dict = [self hebrewStrings];
     for (PSSpecifier *s in specs) {
-        // Title
         if (s.name && dict[s.name]) [s setName:dict[s.name]];
-        // Group footer
         NSString *footer = [s propertyForKey:@"footerText"];
         if (footer && dict[footer]) [s setProperty:dict[footer] forKey:@"footerText"];
-        // Text-field placeholder
         NSString *ph = [s propertyForKey:@"placeholder"];
         if (ph && dict[ph]) [s setProperty:dict[ph] forKey:@"placeholder"];
-        // Segment option titles (Managed/Advanced etc.) — keep brand names as-is.
-        NSArray *titles = [s propertyForKey:@"validTitles"];
-        if ([titles isKindOfClass:NSArray.class]) {
-            NSMutableArray *t = [NSMutableArray array];
-            for (NSString *x in titles) [t addObject:(dict[x] ?: x)];
-            [s setProperty:t forKey:@"validTitles"];
-        }
     }
 }
 
-// Rebuild the whole pane in the new language when the user flips the switcher.
 - (void)registerLanguageObserver {
     static int token;
     static dispatch_once_t once;
@@ -108,6 +151,14 @@
     self.view.semanticContentAttribute = dir;
     self.table.semanticContentAttribute = dir;
     [self.table reloadData];
+}
+
+- (void)viewWillAppear:(BOOL)animated {
+    [super viewWillAppear:animated];
+    // Reflect a language change made in the picker when returning here.
+    _specifiers = nil;
+    [self reloadSpecifiers];
+    [self applyDirection];
 }
 
 - (void)viewDidLoad {
