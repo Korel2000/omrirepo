@@ -94,6 +94,7 @@ static NSInteger NSCurrentUILang(void) {
         @"Custom word": @"מילה מותאמת",
         @"Model": @"מודל",
         @"Reset chat context": @"איפוס הקשר השיחה",
+        @"Test connection": @"בדיקת חיבור",
         @"Credits": @"קרדיטים",
         @"used when Custom is selected": @"בשימוש כשנבחר Custom",
         @"Advanced lets you pick the service and enter your own API key. Managed uses the built-in relay.":
@@ -178,6 +179,90 @@ static NSInteger NSCurrentUILang(void) {
     [a addAction:[UIAlertAction actionWithTitle:@"OK"
                                           style:UIAlertActionStyleDefault handler:nil]];
     [self presentViewController:a animated:YES completion:nil];
+}
+
+- (void)alert:(NSString *)title msg:(NSString *)msg {
+    UIAlertController *a = [UIAlertController alertControllerWithTitle:title message:msg
+                                                      preferredStyle:UIAlertControllerStyleAlert];
+    [a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+    UIViewController *top = self;
+    while (top.presentedViewController) top = top.presentedViewController;
+    [top presentViewController:a animated:YES completion:nil];
+}
+
+// Send one test prompt straight to the chosen service so the user can confirm
+// their API key / service / model work, independent of the Siri hook.
+- (void)testConnection {
+    BOOL he = [self isHebrew];
+    CFPreferencesAppSynchronize(CFSTR("com.omri.newsiri"));
+    NSString *key = (__bridge_transfer NSString *)
+        CFPreferencesCopyAppValue(CFSTR("apiKey"), CFSTR("com.omri.newsiri"));
+    NSInteger service = [(__bridge_transfer NSNumber *)
+        CFPreferencesCopyAppValue(CFSTR("service"), CFSTR("com.omri.newsiri")) integerValue];
+    NSInteger tier = [(__bridge_transfer NSNumber *)
+        CFPreferencesCopyAppValue(CFSTR("modelTier"), CFSTR("com.omri.newsiri")) integerValue];
+
+    if (key.length == 0) {
+        [self alert:(he ? @"אין מפתח API" : @"No API key")
+                msg:(he ? @"הזן מפתח API קודם." : @"Enter an API key first.")];
+        return;
+    }
+
+    NSString *prompt = @"Reply with one short friendly sentence to confirm the connection works.";
+    NSMutableURLRequest *req;
+    NSString *(^extract)(NSDictionary *);
+
+    if (service == 1) { // OpenAI
+        NSString *model = (tier >= 1) ? @"gpt-4o" : @"gpt-4o-mini";
+        req = [NSMutableURLRequest requestWithURL:
+            [NSURL URLWithString:@"https://api.openai.com/v1/chat/completions"]];
+        [req setValue:[@"Bearer " stringByAppendingString:key] forHTTPHeaderField:@"Authorization"];
+        req.HTTPBody = [NSJSONSerialization dataWithJSONObject:@{
+            @"model": model, @"messages": @[@{@"role": @"user", @"content": prompt}]
+        } options:0 error:nil];
+        extract = ^NSString *(NSDictionary *j){ return j[@"choices"][0][@"message"][@"content"]; };
+    } else { // Gemini
+        NSString *model = (tier >= 1) ? @"gemini-2.5-pro" : @"gemini-2.0-flash";
+        NSString *url = [NSString stringWithFormat:
+            @"https://generativelanguage.googleapis.com/v1beta/models/%@:generateContent?key=%@",
+            model, key];
+        req = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:url]];
+        req.HTTPBody = [NSJSONSerialization dataWithJSONObject:@{
+            @"contents": @[@{@"parts": @[@{@"text": prompt}]}]
+        } options:0 error:nil];
+        extract = ^NSString *(NSDictionary *j){
+            return j[@"candidates"][0][@"content"][@"parts"][0][@"text"]; };
+    }
+    req.HTTPMethod = @"POST";
+    [req setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
+    req.timeoutInterval = 20;
+
+    [self alert:(he ? @"בודק…" : @"Testing…")
+            msg:(he ? @"שולח בקשה לשירות." : @"Sending a request to the service.")];
+
+    [[NSURLSession.sharedSession dataTaskWithRequest:req completionHandler:
+      ^(NSData *data, NSURLResponse *resp, NSError *error) {
+        NSString *title, *msg;
+        if (error) {
+            title = (he ? @"נכשל" : @"Failed"); msg = error.localizedDescription;
+        } else {
+            NSDictionary *j = [NSJSONSerialization JSONObjectWithData:data ?: [NSData data]
+                                                             options:0 error:nil];
+            NSString *answer = nil; @try { answer = extract(j); } @catch (__unused id e) {}
+            if (answer.length) {
+                title = (he ? @"עובד! ✅" : @"Works! ✅"); msg = answer;
+            } else {
+                title = (he ? @"שגיאה מהשירות" : @"Service error");
+                NSString *apiErr = j[@"error"][@"message"];
+                msg = apiErr ?: (he ? @"תשובה ריקה או מפתח שגוי." : @"Empty response or bad key.");
+            }
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{
+            UIViewController *top = self;
+            while (top.presentedViewController) top = top.presentedViewController;
+            [top dismissViewControllerAnimated:NO completion:^{ [self alert:title msg:msg]; }];
+        });
+    }] resume];
 }
 
 - (void)showCredits {

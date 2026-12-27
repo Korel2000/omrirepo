@@ -83,6 +83,14 @@
         },
         {
           "class": "DepictionMarkdownView",
+          "markdown": "**0.1.5**\n- Added a Test connection button to check your API key / service / model work\n\nנוסף כפתור בדיקת חיבור לוודא שהמפתח והשירות עובדים.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionMarkdownView",
           "markdown": "**0.1.4**\n- Model picker: Fast / Pro (mapped to the right model per service)\n- Language is now a button that opens a full language list\n- Trigger-word presets: Hey Gemini / Hey ChatGPT / Custom\n- Help text for trigger word and model\n\nבחירת מודל (Fast/Pro), כפתור שפות עם רשימה, presets למילת הפעלה, והסברים.",
           "useSpacing": true
         },

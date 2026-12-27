@@ -55,6 +55,11 @@
       PostNotification = "com.omri.newsiri/prefsChanged";
     },
     {
+      cell = "PSButtonCell";
+      label = "Test connection";
+      action = "testConnection";
+    },
+    {
       cell = "PSGroupCell";
     },
     {
