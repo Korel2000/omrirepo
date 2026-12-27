@@ -71,6 +71,7 @@ CATALOG = {
 "com.korel2000.boxhebrew": H("Box", "files", 222, "Hebrew for the Box app.", "עברית לאפליקציית Box."),
 "com.korel2000.dopaminehebrew": H("Dopamine", "unlock", 276, "Hebrew for the Dopamine app.", "עברית לאפליקציית Dopamine."),
 "com.omrirepo.elevenlabshebrew": H("ElevenLabs", "wave", 250, "Hebrew for the ElevenLabs app.", "עברית לאפליקציית ElevenLabs."),
+"com.korel2000.encorelitehebrew": H("Encore Lite", "down", 330, "Hebrew for Encore Lite. Install Encore Lite first and use the iPhone in Hebrew.", "עברית ל-Encore Lite. קודם מתקינים את Encore Lite, והאייפון צריך להיות בעברית."),
 "com.farsun.shortplay.hebrew": H("FlickReels", "film", 346, "Hebrew for the FlickReels app. Replaces the English text.", "עברית לאפליקציית FlickReels. מחליף את הטקסט באנגלית."),
 "com.omri.horythia-he-locale": H("Horythia", "toggles", 188, "Hebrew for Horythia.", "עברית ל-Horythia."),
 "com.omrirepo.localdevvpnhebrew": H("LocalDevVPN", "tunnel", 200, "Hebrew for LocalDevVPN. Replaces the English text and restores it on removal.", "עברית ל-LocalDevVPN. מחליף את הטקסט באנגלית ומשחזר אותו בהסרה."),
