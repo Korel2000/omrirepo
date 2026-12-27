@@ -1,7 +1,7 @@
 TARGET := iphone:clang:16.5:14.0
 ARCHS = arm64 arm64e
 export THEOS_PACKAGE_SCHEME = rootless
-INSTALL_TARGET_PROCESSES = assistantd
+INSTALL_TARGET_PROCESSES = SpringBoard SiriViewService SiriNCService assistantd
 
 include $(THEOS)/makefiles/common.mk
 

@@ -42,7 +42,8 @@ static NSString *backtraceShort(void) {
 %hook UILabel
 - (void)setText:(NSString *)t {
     %orig;
-    if (gLabelHook && gLogged < 80 && [t isKindOfClass:[NSString class]] && t.length > 1) {
+    if (gLabelHook && gLogged < 200 && [t isKindOfClass:[NSString class]] &&
+        t.length >= 4 && t.length <= 120 && [t containsString:@" "]) {
         gLogged++;
         prefsAppend([NSString stringWithFormat:@"UILabel.setText = \"%@\"%@", t, backtraceShort()]);
     }
@@ -69,10 +70,11 @@ static id diag_imp(id self, SEL _cmd) {
                           : CFSTR("com.apple.SiriViewService");
         gOrig = [NSMutableDictionary dictionary];
 
-        gLabelHook = ([proc isEqualToString:@"SiriViewService"] ||
+        gLabelHook = ([proc isEqualToString:@"SpringBoard"] ||
+                      [proc isEqualToString:@"SiriViewService"] ||
                       [proc isEqualToString:@"SiriNCService"]);
         CFPreferencesSetAppValue(CFSTR("NewSiriDiagFindings"), NULL, gDom);
-        prefsAppend([NSString stringWithFormat:@"=== NewSiri diag v5 loaded in %@ (domain %@) ===",
+        prefsAppend([NSString stringWithFormat:@"=== NewSiri diag v6 loaded in %@ (domain %@) ===",
                      proc, bid ?: @"?"]);
 
         Class cls = objc_getClass("AFTranscription");
