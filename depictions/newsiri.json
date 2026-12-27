@@ -72,6 +72,55 @@
       ]
     },
     {
+      "tabname": "Changelog",
+      "class": "DepictionStackView",
+      "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "Changelog · יומן שינויים",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "**0.1.4**\n- Model picker: Fast / Pro (mapped to the right model per service)\n- Language is now a button that opens a full language list\n- Trigger-word presets: Hey Gemini / Hey ChatGPT / Custom\n- Help text for trigger word and model\n\nבחירת מודל (Fast/Pro), כפתור שפות עם רשימה, presets למילת הפעלה, והסברים.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "**0.1.3**\n- Fixed Select service (black screen)\n- Added Hebrew interface + language switcher\n\nתוקן Select service; נוספה עברית ובורר שפה.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "**0.1.2**\n- Build and stability fix\n\nתיקון בנייה ויציבות.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "**0.1.1**\n- Fixed the Settings pane not appearing\n\nתוקן מסך ההגדרות שלא הופיע.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "**0.1.0**\n- First release: Siri → Gemini/ChatGPT with a native streaming overlay and spoken replies\n\nגרסה ראשונה: Siri ל-Gemini/ChatGPT עם שכבת-על נייטיבית ודיבור.",
+          "useSpacing": true
+        }
+      ]
+    },
+    {
       "tabname": "Credits",
       "class": "DepictionStackView",
       "views": [
