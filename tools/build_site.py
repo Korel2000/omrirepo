@@ -68,7 +68,7 @@ def install_page(p, up="../"):
     parts.append(("Size", "גודל", f'<bdi>{size(p["size"])}</bdi>'))
     parts.append(("Package", "מזהה", f'<bdi>{e(p["id"])}</bdi>'))
     rows = "".join(f"<div><dt>{both(en, he)}</dt><dd>{v}</dd></div>" for en, he, v in parts if v)
-    files = "".join(f'<a class="btn second" href="{up}{e(f)}" download>{both("Download .deb" + (f" ({k})" if len(p["files"]) > 1 else ""), "הורדת קובץ deb" + (f" ({k})" if len(p["files"]) > 1 else ""))}</a>' for k, f in p["files"])
+    files = ""  # no direct .deb download button on the package page; the package is installed through Sileo
     heading = both(e(p["title"]) + " in Hebrew", f'תרגום לעברית: <bdi style="white-space:nowrap">{e(p["title"])}</bdi>') if p["group"] == "hebrew" else e(p["title"])
     author = f'<p>{e(p["author"])}</p>' if p["author"] else ""
     shots = "".join(f'<img src="{e(u)}" alt="" loading="lazy" style="height:380px;width:auto;border-radius:18px;flex:none">' for u in SHOTS.get(p["id"], []))
