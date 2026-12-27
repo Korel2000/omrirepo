@@ -3,42 +3,32 @@
  * Copyright (c) 2026 Omri Guez. All rights reserved.
  *
  * TEMPORARY tool. Injects only into assistantd. It swizzles the string
- * accessors of AFTranscription (the object that carries what Siri heard) and,
- * when one returns text, logs the selector, the text, and the caller backtrace
- * (which reveals the real handler method to hook). It always calls the original
- * implementation and only reads — it changes nothing about Siri's behaviour.
+ * accessors of AFTranscription (the object that carries what Siri heard) and
+ * records the selector, the text, and the caller backtrace (which reveals the
+ * real handler to hook). Findings are written through cfprefsd into
+ * /var/mobile/Library/Preferences/com.omri.newsiridiag.plist (Filza-readable),
+ * because assistantd's sandbox blocks ordinary file writes. Always calls the
+ * original implementation; only reads.
  */
 
 #import <Foundation/Foundation.h>
 #import <objc/runtime.h>
 
-static NSString *gLogPath = nil;
-static NSMutableDictionary *gOrig;   // selector name -> IMP (as pointer value)
+#define DOMAIN CFSTR("com.omri.newsiridiag")
+
+static NSMutableDictionary *gOrig;   // selector name -> IMP (pointer value)
 static int gLogged = 0;
 
-static void diagWrite(NSString *line) {
+static void prefsAppend(NSString *line) {
     NSLog(@"[NewSiriDiag] %@", line);
-    if (!gLogPath) return;
-    FILE *f = fopen(gLogPath.UTF8String, "a");
-    if (f) { fputs([[line stringByAppendingString:@"\n"] UTF8String], f); fclose(f); }
-}
-
-// Pick the first path assistantd is allowed to write to.
-static void pickLogPath(void) {
-    NSArray *candidates = @[
-        @"/var/mobile/Library/Caches/newsiri-diag.txt",
-        @"/var/mobile/Media/newsiri-diag.txt",
-        @"/var/mobile/Documents/newsiri-diag.txt",
-        @"/var/tmp/newsiri-diag.txt",
-        @"/tmp/newsiri-diag.txt",
-    ];
-    for (NSString *p in candidates) {
-        NSError *e = nil;
-        BOOL ok = [@"NewSiri diagnostic log\n" writeToFile:p atomically:YES
-                                                  encoding:NSUTF8StringEncoding error:&e];
-        if (ok) { gLogPath = p; NSLog(@"[NewSiriDiag] writing to %@", p); return; }
-    }
-    NSLog(@"[NewSiriDiag] no writable file path; using NSLog only");
+    CFPropertyListRef cur = CFPreferencesCopyAppValue(CFSTR("findings"), DOMAIN);
+    NSMutableArray *arr = (cur && CFGetTypeID(cur) == CFArrayGetTypeID())
+        ? [(__bridge NSArray *)cur mutableCopy] : [NSMutableArray array];
+    if (cur) CFRelease(cur);
+    [arr addObject:line];
+    while (arr.count > 80) [arr removeObjectAtIndex:0];
+    CFPreferencesSetAppValue(CFSTR("findings"), (__bridge CFArrayRef)arr, DOMAIN);
+    CFPreferencesAppSynchronize(DOMAIN);
 }
 
 static id diag_imp(id self, SEL _cmd) {
@@ -49,9 +39,9 @@ static id diag_imp(id self, SEL _cmd) {
         NSArray *bt = [NSThread callStackSymbols];
         NSMutableString *frames = [NSMutableString string];
         for (NSUInteger i = 1; i < MIN(bt.count, (NSUInteger)7); i++)
-            [frames appendFormat:@"\n    %@", bt[i]];
-        diagWrite([NSString stringWithFormat:
-            @"TEXT via -[AFTranscription %@] = \"%@\"  <-- caller:%@",
+            [frames appendFormat:@" || %@", bt[i]];
+        prefsAppend([NSString stringWithFormat:
+            @"TEXT -[AFTranscription %@] = \"%@\" caller:%@",
             NSStringFromSelector(_cmd), result, frames]);
     }
     return result;
@@ -61,18 +51,22 @@ static id diag_imp(id self, SEL _cmd) {
     @autoreleasepool {
         if (![[NSProcessInfo processInfo].processName isEqualToString:@"assistantd"]) return;
         gOrig = [NSMutableDictionary dictionary];
-        pickLogPath();
+
+        // Reset previous run and prove the tweak loaded + prefs are writable.
+        CFPreferencesSetAppValue(CFSTR("findings"), NULL, DOMAIN);
+        CFPreferencesAppSynchronize(DOMAIN);
+        prefsAppend(@"=== NewSiri diagnostic v2 loaded in assistantd ===");
 
         Class cls = objc_getClass("AFTranscription");
         if (!cls) {
-            diagWrite(@"AFTranscription NOT found. Classes with Transcription/Recognition in the name:");
+            prefsAppend(@"AFTranscription NOT found. Candidate classes:");
             unsigned int n = 0;
             Class *all = objc_copyClassList(&n);
             for (unsigned i = 0; i < n; i++) {
                 const char *nm = class_getName(all[i]);
                 if (nm && (strstr(nm, "Transcription") || strstr(nm, "Recogni") ||
                            strstr(nm, "Dictation") || strstr(nm, "SpeechResult")))
-                    diagWrite([NSString stringWithFormat:@"  class: %s", nm]);
+                    prefsAppend([NSString stringWithFormat:@"class: %s", nm]);
             }
             free(all);
             return;
@@ -85,7 +79,7 @@ static id diag_imp(id self, SEL _cmd) {
             Method m = methods[i];
             const char *enc = method_getTypeEncoding(m);
             if (!enc || enc[0] != '@') continue;              // returns an object
-            if (method_getNumberOfArguments(m) != 2) continue; // no arguments (self, _cmd)
+            if (method_getNumberOfArguments(m) != 2) continue; // no args (self, _cmd)
             SEL sel = method_getName(m);
             gOrig[NSStringFromSelector(sel)] =
                 [NSValue valueWithPointer:(void *)method_getImplementation(m)];
@@ -93,8 +87,8 @@ static id diag_imp(id self, SEL _cmd) {
             hooked++;
         }
         free(methods);
-        diagWrite([NSString stringWithFormat:
-            @"Hooked %d AFTranscription accessors. Now say something to Siri, e.g. \"what time is it\".",
+        prefsAppend([NSString stringWithFormat:
+            @"Hooked %d AFTranscription accessors. Now talk to Siri (e.g. 'what time is it').",
             hooked]);
     }
 }
