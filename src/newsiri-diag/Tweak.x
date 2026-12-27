@@ -14,20 +14,20 @@
 #import <Foundation/Foundation.h>
 #import <objc/runtime.h>
 
-#define kDiagDomain CFSTR("com.omri.newsiridiag")
+#define kDiagDomain CFSTR("com.apple.assistantd")
 
 static NSMutableDictionary *gOrig;   // selector name -> IMP (pointer value)
 static int gLogged = 0;
 
 static void prefsAppend(NSString *line) {
     NSLog(@"[NewSiriDiag] %@", line);
-    CFPropertyListRef cur = CFPreferencesCopyAppValue(CFSTR("findings"), kDiagDomain);
+    CFPropertyListRef cur = CFPreferencesCopyAppValue(CFSTR("NewSiriDiagFindings"), kDiagDomain);
     NSMutableArray *arr = (cur && CFGetTypeID(cur) == CFArrayGetTypeID())
         ? [(__bridge NSArray *)cur mutableCopy] : [NSMutableArray array];
     if (cur) CFRelease(cur);
     [arr addObject:line];
     while (arr.count > 80) [arr removeObjectAtIndex:0];
-    CFPreferencesSetAppValue(CFSTR("findings"), (__bridge CFArrayRef)arr, kDiagDomain);
+    CFPreferencesSetAppValue(CFSTR("NewSiriDiagFindings"), (__bridge CFArrayRef)arr, kDiagDomain);
     CFPreferencesAppSynchronize(kDiagDomain);
 }
 
@@ -53,7 +53,7 @@ static id diag_imp(id self, SEL _cmd) {
         gOrig = [NSMutableDictionary dictionary];
 
         // Reset previous run and prove the tweak loaded + prefs are writable.
-        CFPreferencesSetAppValue(CFSTR("findings"), NULL, kDiagDomain);
+        CFPreferencesSetAppValue(CFSTR("NewSiriDiagFindings"), NULL, kDiagDomain);
         CFPreferencesAppSynchronize(kDiagDomain);
         prefsAppend(@"=== NewSiri diagnostic v2 loaded in assistantd ===");
 
