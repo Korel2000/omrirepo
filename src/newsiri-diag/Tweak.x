@@ -38,14 +38,27 @@ static NSString *backtraceShort(void) {
     return f;
 }
 
+// Skip labels coming from noisy status/clock/media/springboard modules so the
+// Siri transcription is not drowned out.
+static BOOL isNoise(NSString *bt) {
+    static NSArray *noise = nil;
+    if (!noise) noise = @[@"UptimeModule", @"MediaControls", @"SystemStatusUI",
+                          @"BaseBoard", @"PhoneHub", @"CoverSheet",
+                          @"SpringBoardUIServices", @"SpringBoardHome", @"NanoTimeKit"];
+    for (NSString *n in noise) if ([bt containsString:n]) return YES;
+    return NO;
+}
+
 // --- UI text (the "you said ..." label) ---
 %hook UILabel
 - (void)setText:(NSString *)t {
     %orig;
     if (gLabelHook && gLogged < 200 && [t isKindOfClass:[NSString class]] &&
         t.length >= 4 && t.length <= 120 && [t containsString:@" "]) {
+        NSString *bt = backtraceShort();
+        if (isNoise(bt)) return;          // drop clock/status/media spam
         gLogged++;
-        prefsAppend([NSString stringWithFormat:@"UILabel.setText = \"%@\"%@", t, backtraceShort()]);
+        prefsAppend([NSString stringWithFormat:@"UILabel.setText = \"%@\"%@", t, bt]);
     }
 }
 %end
@@ -74,7 +87,7 @@ static id diag_imp(id self, SEL _cmd) {
                       [proc isEqualToString:@"SiriViewService"] ||
                       [proc isEqualToString:@"SiriNCService"]);
         CFPreferencesSetAppValue(CFSTR("NewSiriDiagFindings"), NULL, gDom);
-        prefsAppend([NSString stringWithFormat:@"=== NewSiri diag v6 loaded in %@ (domain %@) ===",
+        prefsAppend([NSString stringWithFormat:@"=== NewSiri diag v6 loaded in %@ v7 (domain %@) ===",
                      proc, bid ?: @"?"]);
 
         Class cls = objc_getClass("AFTranscription");
