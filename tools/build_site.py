@@ -17,6 +17,8 @@ from catalog import CATALOG, SHOTS
 
 BASE = "https://korel2000.github.io/omrirepo/"
 SUPPORT_URL = "https://github.com/Korel2000/omrirepo/issues"
+FEEDBACK_URL = BASE + "feedback.html?p="
+FEEDBACK_TITLE = "Send feedback \u00b7 \u05e9\u05dc\u05d9\u05d7\u05ea \u05e4\u05d9\u05d3\u05d1\u05e7"
 SUPPORT_TITLE = "Support \u00b7 \u05ea\u05de\u05d9\u05db\u05d4"
 e = lambda s: html.escape(str(s), quote=True)
 
@@ -76,7 +78,7 @@ def install_page(p, up="../"):
     return page(p["name"], p["en"], p["og"], f'''<header class="top"><div class="wrap bar"><a href="{up}">{both("All packages", "כל החבילות")}</a>{SWITCHES}</div></header>
 <main class="wrap pkg">
 <div class="id"><img class="ic" src="{e(p["icon_page"])}" onerror="this.onerror=null;this.src='../icons/default.png'" alt="" width="96" height="96"><div><h1>{heading}</h1>{author}</div></div>
-<div class="cta"><a class="btn main" href="sileo://package/{e(p["id"])}">{both("Open in Sileo", "פתיחה ב-Sileo")}</a>{files}</div>
+<div class="cta"><a class="btn main" href="sileo://package/{e(p["id"])}">{both("Open in Sileo", "פתיחה ב-Sileo")}</a>{files}<a class="btn second" style="background:var(--deep);color:#fff" href="{up}feedback.html?p={e(p["id"])}">{both("Send feedback", "שליחת פידבק")}</a></div>
 <p class="hint">{both(f'Not opening? <a href="sileo://source/{BASE}">Add the source to Sileo</a> first.', f'לא נפתח? קודם <a href="sileo://source/{BASE}">מוסיפים את הסורס ל-Sileo</a>.')}</p>
 <div class="about">{both(e(p["en"]), e(p["he"]), "p")}</div>
 {shots}<dl>{rows}</dl>
@@ -123,11 +125,27 @@ def sileo_page(p):
                  {"class": "DepictionTableTextView", "title": version, "text": p["version"]}]
         if p["author"]:
             views.append({"class": "DepictionTableTextView", "title": author, "text": p["author"]})
+        views.append({"class": "DepictionTableButtonView", "title": FEEDBACK_TITLE,
+                      "action": FEEDBACK_URL + p["id"], "openExternal": True})
         views.append({"class": "DepictionTableButtonView", "title": SUPPORT_TITLE,
                       "action": SUPPORT_URL, "openExternal": True})
         return {"tabname": name, "class": "DepictionStackView", "views": views}
     return {"minVersion": "0.1", "class": "DepictionTabView", "tintColor": "#0B4FD0",
             "tabs": [tab("עברית", p["he"], "גרסה", "יוצר"), tab("English", p["en"], "Version", "Author")]}
+
+def add_feedback(path, pid):
+    """Adds a feedback button to a hand-made depiction (build output only; the source file is kept as is)."""
+    try:
+        d = json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    btn = {"class": "DepictionTableButtonView", "title": FEEDBACK_TITLE, "action": FEEDBACK_URL + pid, "openExternal": True}
+    stacks = [t for t in d.get("tabs", []) if isinstance(t, dict)] if d.get("class") == "DepictionTabView" else [d]
+    for st in stacks:
+        views = st.get("views")
+        if st.get("class") == "DepictionStackView" and isinstance(views, list) and not any(isinstance(x, dict) and x.get("action", "").startswith(FEEDBACK_URL) for x in views):
+            views.append(dict(btn))
+    json.dump(d, open(path, "w", encoding="utf-8"), ensure_ascii=False)
 
 def main():
     blocks = [b for b in open("Packages", encoding="utf-8").read().strip().split("\n\n") if field(b, "Package")]
@@ -166,6 +184,9 @@ def main():
             icon_page=local if local.startswith("http") else "../" + local, kinds=[], files=[]))
         p["kinds"].append(kind)
         p["files"].append((kind, field(b, "Filename")))
+        own = field(b, "SileoDepiction")
+        if own.startswith(BASE + "depictions/") and "/auto/" not in own:
+            add_feedback(own.removeprefix(BASE), pid)
         if not field(b, "SileoDepiction"):
             json.dump(sileo_page(p), open(f"depictions/auto/{pid}.json", "w", encoding="utf-8"), ensure_ascii=False)
             b += f"\nSileoDepiction: {BASE}depictions/auto/{pid}.json"
