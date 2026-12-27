@@ -8,6 +8,6 @@ include $(THEOS)/makefiles/common.mk
 TWEAK_NAME = NewSiriDiag
 NewSiriDiag_FILES = Tweak.x
 NewSiriDiag_CFLAGS = -fobjc-arc -Wall
-NewSiriDiag_FRAMEWORKS = Foundation
+NewSiriDiag_FRAMEWORKS = Foundation UIKit
 
 include $(THEOS_MAKE_PATH)/tweak.mk

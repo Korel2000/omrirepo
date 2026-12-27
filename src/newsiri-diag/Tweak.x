@@ -2,93 +2,97 @@
  * NewSiri Diagnostic — part of omrirepo by Omri Guez.
  * Copyright (c) 2026 Omri Guez. All rights reserved.
  *
- * TEMPORARY tool. Injects only into assistantd. It swizzles the string
- * accessors of AFTranscription (the object that carries what Siri heard) and
- * records the selector, the text, and the caller backtrace (which reveals the
- * real handler to hook). Findings are written through cfprefsd into
- * /var/mobile/Library/Preferences/com.omri.newsiridiag.plist (Filza-readable),
- * because assistantd's sandbox blocks ordinary file writes. Always calls the
- * original implementation; only reads.
+ * TEMPORARY. Injects into the Siri UI process (SiriViewService / SiriNCService),
+ * where the recognized text is both carried (AFTranscription) and displayed
+ * (UILabel). Logs the text and the caller backtrace into the process's OWN
+ * preferences domain, which lands in a Filza-readable global plist, e.g.
+ * /var/mobile/Library/Preferences/com.apple.SiriViewService.plist under the
+ * key "NewSiriDiagFindings". Always calls originals; only reads.
  */
 
-#import <Foundation/Foundation.h>
+#import <UIKit/UIKit.h>
 #import <objc/runtime.h>
 
-#define kDiagDomain CFSTR("com.apple.assistantd")
-
-static NSMutableDictionary *gOrig;   // selector name -> IMP (pointer value)
+static CFStringRef gDom = NULL;
+static NSMutableDictionary *gOrig;
 static int gLogged = 0;
 
 static void prefsAppend(NSString *line) {
     NSLog(@"[NewSiriDiag] %@", line);
-    CFPropertyListRef cur = CFPreferencesCopyAppValue(CFSTR("NewSiriDiagFindings"), kDiagDomain);
+    if (!gDom) return;
+    CFPropertyListRef cur = CFPreferencesCopyAppValue(CFSTR("NewSiriDiagFindings"), gDom);
     NSMutableArray *arr = (cur && CFGetTypeID(cur) == CFArrayGetTypeID())
         ? [(__bridge NSArray *)cur mutableCopy] : [NSMutableArray array];
     if (cur) CFRelease(cur);
     [arr addObject:line];
-    while (arr.count > 80) [arr removeObjectAtIndex:0];
-    CFPreferencesSetAppValue(CFSTR("NewSiriDiagFindings"), (__bridge CFArrayRef)arr, kDiagDomain);
-    CFPreferencesAppSynchronize(kDiagDomain);
+    while (arr.count > 100) [arr removeObjectAtIndex:0];
+    CFPreferencesSetAppValue(CFSTR("NewSiriDiagFindings"), (__bridge CFArrayRef)arr, gDom);
+    CFPreferencesAppSynchronize(gDom);
 }
 
+static NSString *backtraceShort(void) {
+    NSArray *bt = [NSThread callStackSymbols];
+    NSMutableString *f = [NSMutableString string];
+    for (NSUInteger i = 1; i < MIN(bt.count, (NSUInteger)6); i++) [f appendFormat:@" || %@", bt[i]];
+    return f;
+}
+
+// --- UI text (the "you said ..." label) ---
+%hook UILabel
+- (void)setText:(NSString *)t {
+    %orig;
+    if (gLogged < 80 && [t isKindOfClass:[NSString class]] && t.length > 1) {
+        gLogged++;
+        prefsAppend([NSString stringWithFormat:@"UILabel.setText = \"%@\"%@", t, backtraceShort()]);
+    }
+}
+%end
+
+// --- AFTranscription accessors (the recognized text object) ---
 static id diag_imp(id self, SEL _cmd) {
     IMP orig = (IMP)[gOrig[NSStringFromSelector(_cmd)] pointerValue];
     id result = ((id(*)(id, SEL))orig)(self, _cmd);
-    if (gLogged < 60 && [result isKindOfClass:[NSString class]] && [(NSString *)result length] > 0) {
+    if (gLogged < 80 && [result isKindOfClass:[NSString class]] && [(NSString *)result length] > 0) {
         gLogged++;
-        NSArray *bt = [NSThread callStackSymbols];
-        NSMutableString *frames = [NSMutableString string];
-        for (NSUInteger i = 1; i < MIN(bt.count, (NSUInteger)7); i++)
-            [frames appendFormat:@" || %@", bt[i]];
-        prefsAppend([NSString stringWithFormat:
-            @"TEXT -[AFTranscription %@] = \"%@\" caller:%@",
-            NSStringFromSelector(_cmd), result, frames]);
+        prefsAppend([NSString stringWithFormat:@"TEXT -[AFTranscription %@] = \"%@\"%@",
+                     NSStringFromSelector(_cmd), result, backtraceShort()]);
     }
     return result;
 }
 
 %ctor {
     @autoreleasepool {
-        if (![[NSProcessInfo processInfo].processName isEqualToString:@"assistantd"]) return;
+        NSString *proc = [NSProcessInfo processInfo].processName;
+        NSString *bid = [[NSBundle mainBundle] bundleIdentifier];
+        gDom = bid.length ? (__bridge_retained CFStringRef)[bid copy]
+                          : CFSTR("com.apple.SiriViewService");
         gOrig = [NSMutableDictionary dictionary];
 
-        // Reset previous run and prove the tweak loaded + prefs are writable.
-        CFPreferencesSetAppValue(CFSTR("NewSiriDiagFindings"), NULL, kDiagDomain);
-        CFPreferencesAppSynchronize(kDiagDomain);
-        prefsAppend(@"=== NewSiri diagnostic v2 loaded in assistantd ===");
+        CFPreferencesSetAppValue(CFSTR("NewSiriDiagFindings"), NULL, gDom);
+        prefsAppend([NSString stringWithFormat:@"=== NewSiri diag v4 loaded in %@ (domain %@) ===",
+                     proc, bid ?: @"?"]);
 
         Class cls = objc_getClass("AFTranscription");
-        if (!cls) {
-            prefsAppend(@"AFTranscription NOT found. Candidate classes:");
-            unsigned int n = 0;
-            Class *all = objc_copyClassList(&n);
-            for (unsigned i = 0; i < n; i++) {
-                const char *nm = class_getName(all[i]);
-                if (nm && (strstr(nm, "Transcription") || strstr(nm, "Recogni") ||
-                           strstr(nm, "Dictation") || strstr(nm, "SpeechResult")))
-                    prefsAppend([NSString stringWithFormat:@"class: %s", nm]);
+        if (cls) {
+            unsigned int count = 0;
+            Method *methods = class_copyMethodList(cls, &count);
+            int hooked = 0;
+            for (unsigned i = 0; i < count; i++) {
+                Method m = methods[i];
+                const char *enc = method_getTypeEncoding(m);
+                if (!enc || enc[0] != '@') continue;
+                if (method_getNumberOfArguments(m) != 2) continue;
+                SEL sel = method_getName(m);
+                gOrig[NSStringFromSelector(sel)] =
+                    [NSValue valueWithPointer:(void *)method_getImplementation(m)];
+                method_setImplementation(m, (IMP)diag_imp);
+                hooked++;
             }
-            free(all);
-            return;
+            free(methods);
+            prefsAppend([NSString stringWithFormat:@"Hooked %d AFTranscription accessors.", hooked]);
+        } else {
+            prefsAppend(@"AFTranscription not in this process (UILabel hook still active).");
         }
-
-        unsigned int count = 0;
-        Method *methods = class_copyMethodList(cls, &count);
-        int hooked = 0;
-        for (unsigned i = 0; i < count; i++) {
-            Method m = methods[i];
-            const char *enc = method_getTypeEncoding(m);
-            if (!enc || enc[0] != '@') continue;              // returns an object
-            if (method_getNumberOfArguments(m) != 2) continue; // no args (self, _cmd)
-            SEL sel = method_getName(m);
-            gOrig[NSStringFromSelector(sel)] =
-                [NSValue valueWithPointer:(void *)method_getImplementation(m)];
-            method_setImplementation(m, (IMP)diag_imp);
-            hooked++;
-        }
-        free(methods);
-        prefsAppend([NSString stringWithFormat:
-            @"Hooked %d AFTranscription accessors. Now talk to Siri (e.g. 'what time is it').",
-            hooked]);
+        %init;
     }
 }

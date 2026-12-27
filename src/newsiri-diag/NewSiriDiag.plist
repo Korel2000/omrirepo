@@ -1,5 +1,5 @@
 {
   Filter = {
-    Bundles = ( "com.apple.assistantd" );
+    Bundles = ( "com.apple.SiriViewService", "com.apple.SiriNCService" );
   };
 }
