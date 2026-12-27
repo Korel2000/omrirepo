@@ -45,6 +45,10 @@ int main(void) {
     for (int i = 0; i < NMU_MAX_LEN; i++) big[i] = u"ipad"[i % 4];
     nmu_classify(big, NMU_MAX_LEN);
     assert(nmu_allow_close(5) && nmu_allow_close(6) && nmu_allow_close(7) && !nmu_allow_close(8) && !nmu_allow_close(60) && nmu_allow_close(66));
+    nmu_reset_closes(); assert(nmu_allow_close(67) && nmu_allow_close(68) && nmu_allow_close(69) && !nmu_allow_close(70));
+#define X(x) nmu_hash((const uint16_t *)(x), sizeof(x) / 2 - 1)
+    assert(X(u"Turn on notifications") && X(u"Turn on notifications") == X(u" turn on\u00a0Notifications\n") && X(u"Turn on notifications") != X(u"Turn off notifications"));
+    assert(!X(u"5 new posts") && !X(u"OK") && X(u"הפעלת התראות") && X(u"הפעלת התראות") == X(u"\u200fהפעלת  התראות"));
     clock_t c0 = clock(); volatile uint64_t x = 0;
     for (int i = 0; i < 1000000; i++) x += C(u"Someone commented on your photo from last summer at the beach");
     printf("ok, %.2f us per string\n", (double)(clock() - c0) / CLOCKS_PER_SEC);

@@ -16,5 +16,10 @@ uint64_t nmu_classify(const uint16_t *s, size_t len);
 // Any known language: a title, a "Settings" step and a "General > Software Update" step,
 // each as a string of its own. News stories and posts that quote the prompt are one long string.
 int nmu_is_prompt(uint64_t mask);
+// Fingerprint of a short line, for screens the user chose to block. 0 for anything unsuitable:
+// too short, too long, or with digits (times and counters change).
+uint64_t nmu_hash(const uint16_t *s, size_t len);
 // NO once the prompt was already closed 3 times in the last minute.
 int nmu_allow_close(double now);
+// Forget earlier closes (used by the built-in test).
+void nmu_reset_closes(void);

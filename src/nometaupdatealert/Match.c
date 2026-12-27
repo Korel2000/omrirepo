@@ -124,10 +124,30 @@ int nmu_is_prompt(uint64_t mask) {
     return 0;
 }
 
+uint64_t nmu_hash(const uint16_t *s, size_t len) {
+    if (!s || len < 4 || len > 120) return 0;
+    uint64_t h = 1469598103934665603ull;
+    size_t n = 0;
+    int space = 0;
+    for (size_t i = 0; i < len; i++) {
+        uint16_t c = s[i];
+        if (c >= '0' && c <= '9') return 0;
+        if ((c >= 0x200B && c <= 0x200F) || (c >= 0x202A && c <= 0x202E) || (c >= 0x2066 && c <= 0x2069) || c == 0xFEFF) continue;
+        if (c == ' ' || c == 0xA0 || c == 0x202F || c == '\n' || c == '\r' || c == '\t') { space = n > 0; continue; }
+        if (space) { h = (h ^ ' ') * 1099511628211ull; space = 0; n++; }
+        h = (h ^ lower(c)) * 1099511628211ull;
+        n++;
+    }
+    h &= INT64_MAX;                                     // survives being saved in preferences
+    return n < 4 ? 0 : h ? h : 1;
+}
+
+static double gCloseTimes[3] = { -1e9, -1e9, -1e9 };
+static unsigned gCloseIndex;
+void nmu_reset_closes(void) { gCloseTimes[0] = gCloseTimes[1] = gCloseTimes[2] = -1e9; }
+
 int nmu_allow_close(double now) {
-    static double t[3] = { -1e9, -1e9, -1e9 };
-    static unsigned i;
-    if (now - t[i % 3] < 60) return 0;                  // the oldest of the last three
-    t[i++ % 3] = now;
+    if (now - gCloseTimes[gCloseIndex % 3] < 60) return 0;                  // the oldest of the last three
+    gCloseTimes[gCloseIndex++ % 3] = now;
     return 1;
 }

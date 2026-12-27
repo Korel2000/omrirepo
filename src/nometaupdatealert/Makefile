@@ -9,6 +9,6 @@ TWEAK_NAME = NoMetaUpdateAlert
 NoMetaUpdateAlert_FILES = Tweak.x Match.c
 NoMetaUpdateAlert_CFLAGS = -Wall -Wextra
 Tweak.x_CFLAGS = -fobjc-arc
-NoMetaUpdateAlert_FRAMEWORKS = UIKit CoreText
+NoMetaUpdateAlert_FRAMEWORKS = UIKit CoreText StoreKit
 
 include $(THEOS_MAKE_PATH)/tweak.mk
