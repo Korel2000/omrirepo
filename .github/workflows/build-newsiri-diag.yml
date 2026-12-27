@@ -1,0 +1,28 @@
+name: Build NewSiri Diagnostic
+on:
+  push:
+    paths: ['src/newsiri-diag/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-theos-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Randomblock1/theos-action@v1
+      - name: Build package
+        working-directory: src/newsiri-diag
+        run: make package FINALPACKAGE=1
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NewSiriDiag-deb
+          path: src/newsiri-diag/packages/*.deb

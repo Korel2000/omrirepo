@@ -1,0 +1,9 @@
+Package: com.omri.newsiridiag
+Name: NewSiri Diagnostic
+Version: 0.0.1
+Architecture: iphoneos-arm
+Description: Temporary diagnostic that logs the Siri transcription hook point. Install, talk to Siri once, then remove.
+Maintainer: Omri Guez
+Author: Omri Guez
+Section: Tweaks
+Depends: mobilesubstrate
