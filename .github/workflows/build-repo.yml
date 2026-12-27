@@ -6,7 +6,7 @@ on:
   # Re-index after a package build commits its .deb. The build jobs push with
   # GITHUB_TOKEN, which does not trigger the push event above, so trigger here.
   workflow_run:
-    workflows: ["Build NewSiri", "Build AppDataHebrew", "build-iosprogramminghebrew"]
+    workflows: ["Build AppDataHebrew", "build-iosprogramminghebrew"]
     types: [completed]
   workflow_dispatch:
 
