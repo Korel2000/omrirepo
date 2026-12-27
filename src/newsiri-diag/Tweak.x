@@ -16,6 +16,7 @@
 static CFStringRef gDom = NULL;
 static NSMutableDictionary *gOrig;
 static int gLogged = 0;
+static BOOL gLabelHook = NO;   // only log UILabel text in the Siri UI processes
 
 static void prefsAppend(NSString *line) {
     NSLog(@"[NewSiriDiag] %@", line);
@@ -41,7 +42,7 @@ static NSString *backtraceShort(void) {
 %hook UILabel
 - (void)setText:(NSString *)t {
     %orig;
-    if (gLogged < 80 && [t isKindOfClass:[NSString class]] && t.length > 1) {
+    if (gLabelHook && gLogged < 80 && [t isKindOfClass:[NSString class]] && t.length > 1) {
         gLogged++;
         prefsAppend([NSString stringWithFormat:@"UILabel.setText = \"%@\"%@", t, backtraceShort()]);
     }
@@ -68,8 +69,10 @@ static id diag_imp(id self, SEL _cmd) {
                           : CFSTR("com.apple.SiriViewService");
         gOrig = [NSMutableDictionary dictionary];
 
+        gLabelHook = ([proc isEqualToString:@"SiriViewService"] ||
+                      [proc isEqualToString:@"SiriNCService"]);
         CFPreferencesSetAppValue(CFSTR("NewSiriDiagFindings"), NULL, gDom);
-        prefsAppend([NSString stringWithFormat:@"=== NewSiri diag v4 loaded in %@ (domain %@) ===",
+        prefsAppend([NSString stringWithFormat:@"=== NewSiri diag v5 loaded in %@ (domain %@) ===",
                      proc, bid ?: @"?"]);
 
         Class cls = objc_getClass("AFTranscription");
