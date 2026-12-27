@@ -4,6 +4,19 @@
       cell = "PSGroupCell";
     },
     {
+      cell = "PSSegmentCell";
+      label = "Language";
+      key = "uiLang";
+      default = 0;
+      defaults = "com.omri.newsiri";
+      PostNotification = "com.omri.newsiri/uiLang";
+      validTitles = ( "English", "עברית" );
+      validValues  = ( 0, 1 );
+    },
+    {
+      cell = "PSGroupCell";
+    },
+    {
       cell = "PSSwitchCell";
       label = "Enabled";
       key = "enabled";
@@ -26,7 +39,7 @@
       validValues  = ( 0, 1 );
     },
     {
-      cell = "PSLinkListCell";
+      cell = "PSSegmentCell";
       label = "Select service";
       key = "service";
       default = 0;
