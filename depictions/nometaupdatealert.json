@@ -15,7 +15,7 @@
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "Automatically closes the full-screen \"Security alert: Update your iPhone\" prompt in Facebook, Instagram and Threads. Install it and reopen the apps.",
+          "markdown": "Automatically closes the full-screen \"Security alert: Update your iPhone\" prompt in Facebook, Messenger, Instagram, Threads, Meta Business Suite and Ads Manager. Install it and reopen the apps.",
           "useSpacing": true
         },
         {
@@ -23,13 +23,13 @@
         },
         {
           "class": "DepictionSubheaderView",
-          "title": "Menu",
+          "title": "Settings",
           "useBoldText": true,
           "useBottomMargin": false
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "Press and hold with 3 fingers inside the app:\n\n- Test the tweak with a sample screen\n- Always close another screen that bothers you (experimental)\n- Block Apple's rating requests (off by default)\n- Turn closing the alert on or off\n- See how many screens were closed\n- Copy the log",
+          "markdown": "Press and hold with 3 fingers inside the app to open the settings:\n\n- Test the tweak with a sample screen\n- Always close another screen that bothers you (experimental), and unblock it any time\n- Block Apple's rating requests (off by default)\n- Show a notice after each close (off by default)\n- See how many screens were closed\n- Copy the log",
           "useSpacing": true
         },
         {
@@ -43,7 +43,7 @@
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "- The warning is genuine. This tweak only hides it; it does not fix the iOS security issue behind it.\n- It cannot bypass a login that Meta blocks until you update.\n- Tested against the English wording. Detection in 17 other languages, including Hebrew, goes by the names of the iOS menus and may miss some wordings.\n- If the screen keeps coming back, the tweak stops closing it until you reopen the app.\n- The screen may flash briefly before it closes.",
+          "markdown": "- The warning is genuine. This tweak only hides it; it does not fix the iOS security issue behind it.\n- It cannot bypass a login that Meta blocks until you update.\n- Tested against the English wording. Detection in 17 other languages, including Hebrew, goes by the names of the iOS menus and may miss some wordings.\n- If the screen keeps coming back, the tweak pauses until you resume it in the settings or reopen the app.\n- The screen may flash briefly before it closes.",
           "useSpacing": true
         },
         {
@@ -89,6 +89,17 @@
       "tabname": "Changelog",
       "class": "DepictionStackView",
       "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "2.2.0",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Added Messenger, Meta Business Suite and Ads Manager\n- Uses the screen's own X or Cancel button first, and closes it directly if that does not work\n- Finds the alert earlier, on slow connections and when you return to the app\n- New settings screen with a list of blocked screens\n- Optional notice after each close\n- A blocked screen that keeps coming back no longer pauses closing the alert",
+          "useSpacing": true
+        },
         {
           "class": "DepictionSubheaderView",
           "title": "2.0.0",

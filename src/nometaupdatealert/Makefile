@@ -1,7 +1,7 @@
 TARGET := iphone:clang:16.5:14.0
 ARCHS = arm64
 THEOS_PACKAGE_SCHEME ?= rootless
-INSTALL_TARGET_PROCESSES = Facebook Instagram Barcelona
+INSTALL_TARGET_PROCESSES = Facebook Instagram Barcelona Messenger
 
 include $(THEOS)/makefiles/common.mk
 

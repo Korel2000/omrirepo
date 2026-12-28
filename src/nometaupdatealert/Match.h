@@ -20,6 +20,7 @@ int nmu_is_prompt(uint64_t mask);
 // too short, too long, or with digits (times and counters change).
 uint64_t nmu_hash(const uint16_t *s, size_t len);
 // NO once the prompt was already closed 3 times in the last minute.
-int nmu_allow_close(double now);
+// Channels are independent: 0 the update alert, 1 screens the user blocked.
+int nmu_allow_close(int channel, double now);
 // Forget earlier closes (used by the built-in test).
 void nmu_reset_closes(void);

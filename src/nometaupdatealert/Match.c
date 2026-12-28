@@ -142,12 +142,17 @@ uint64_t nmu_hash(const uint16_t *s, size_t len) {
     return n < 4 ? 0 : h ? h : 1;
 }
 
-static double gCloseTimes[3] = { -1e9, -1e9, -1e9 };
-static unsigned gCloseIndex;
-void nmu_reset_closes(void) { gCloseTimes[0] = gCloseTimes[1] = gCloseTimes[2] = -1e9; }
+static double gCloseTimes[2][3] = { { -1e9, -1e9, -1e9 }, { -1e9, -1e9, -1e9 } };
+static unsigned gCloseIndex[2];
+void nmu_reset_closes(void) {
+    for (int c = 0; c < 2; c++) for (int k = 0; k < 3; k++) gCloseTimes[c][k] = -1e9;
+}
 
-int nmu_allow_close(double now) {
-    if (now - gCloseTimes[gCloseIndex % 3] < 60) return 0;                  // the oldest of the last three
-    gCloseTimes[gCloseIndex++ % 3] = now;
+int nmu_allow_close(int channel, double now) {
+    channel = channel != 0;
+    double *oldest = &gCloseTimes[channel][gCloseIndex[channel] % 3];
+    if (now - *oldest < 60) return 0;
+    *oldest = now;
+    gCloseIndex[channel]++;
     return 1;
 }

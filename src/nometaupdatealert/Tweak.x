@@ -15,17 +15,19 @@
 #import "Match.h"
 
 #define kSignalWindow 6.0   // s between the prompt's text being laid out and its screen appearing
-#define kMaxScans     8     // view scans per screen when there is no text signal
+#define kMaxScans     14    // view scans per screen when there is no text signal
 
-#define NMU_VERSION @"2.0.0"
+#define NMU_VERSION @"2.2.0"
 
 static void NMUScheduleChecks(void);
+static void NMUSignalled(void);
 
 #pragma mark - Settings, kept by each app for itself
 
 static NSString *const kCloseAlert   = @"NoMetaUpdateAlertClose";       // default on
 static NSString *const kBlockRating  = @"NoMetaUpdateAlertRating";      // default off
-static NSString *const kLearned      = @"NoMetaUpdateAlertLearned";     // [{c: class, h: [hash]}]
+static NSString *const kNotify       = @"NoMetaUpdateAlertNotify";      // default off
+static NSString *const kLearned      = @"NoMetaUpdateAlertLearned";     // [{c: class, h: [hash], d: date, n: times closed}]
 static NSString *const kCount        = @"NoMetaUpdateAlertCount";
 static NSString *const kLast         = @"NoMetaUpdateAlertLast";
 
@@ -126,7 +128,7 @@ static void NMUNote(CFStringRef s) {            // any thread
     gMaskTime = now;
     if (nmu_is_prompt(gMask)) { gSignalTime = now; gMask = 0; fire = YES; }
     os_unfair_lock_unlock(&gLock);
-    if (fire) dispatch_async(dispatch_get_main_queue(), ^{ NMUScheduleChecks(); });
+    if (fire) dispatch_async(dispatch_get_main_queue(), ^{ NMUSignalled(); });
 }
 
 static CFTimeInterval NMUSignalTime(void) {
@@ -146,6 +148,16 @@ static void NMUClearSignal(void) {
 
 static const void *kAppearKey = &kAppearKey;
 static const void *kScanKey = &kScanKey;
+
+// The tweak's own settings screen: never scanned, hidden or closed by the tweak.
+@interface NMUNavigation : UINavigationController
+@end
+@implementation NMUNavigation
+- (void)viewDidDisappear:(BOOL)animated {
+    [super viewDidDisappear:animated];
+    NMUScheduleChecks();                        // something may have opened underneath
+}
+@end
 
 static uint64_t NMUScan(UIView *root) {
     uint64_t mask = 0;
@@ -193,15 +205,43 @@ static UINavigationController *NMUPushedIn(UIViewController *vc) {
     return nil;
 }
 
-static UIControl *NMUCloseButton(UIView *root) {
-    NSSet *names = [NSSet setWithObjects:@"close", @"dismiss", @"סגור", @"סגירה", nil];
+// The X or Cancel button of the screen itself. Using it is best: the app then knows that the screen was dismissed.
+static UIView *NMUCloseButton(UIView *root) {
+    NSSet *names = [NSSet setWithObjects:@"close", @"dismiss", @"cancel", @"not now", @"skip", @"ביטול", @"לא עכשיו", @"דילוג", @"cancelar", @"annuler", @"abbrechen",
+                    @"annulla", @"отмена", @"إلغاء", @"vazgeç", @"annuleren", @"anuluj", @"キャンセル", @"취소", @"取消", @"סגור", @"סגירה", @"סגירת", @"cerrar", @"fechar", @"fermer",
+                    @"schließen", @"chiudi", @"закрыть", @"إغلاق", @"kapat", @"sluiten", @"zamknij", @"閉じる", @"닫기", @"关闭", @"關閉", nil];
     NSMutableArray<UIView *> *queue = [NSMutableArray arrayWithObject:root];
     for (NSUInteger i = 0; i < queue.count && i < 1500; i++) {
         UIView *v = queue[i];
+        if (i && v.hidden) continue;
         id label = v.accessibilityLabel;
-        if ([v isKindOfClass:[UIControl class]] && [label isKindOfClass:[NSString class]] &&
-            [names containsObject:[label lowercaseString]]) return (UIControl *)v;
+        if (![label isKindOfClass:[NSString class]] && [v isKindOfClass:[UIButton class]]) label = ((UIButton *)v).currentTitle;
+        if ([label isKindOfClass:[NSString class]] && [names containsObject:[label lowercaseString]] &&
+            ([v isKindOfClass:[UIControl class]] || (v.accessibilityTraits & UIAccessibilityTraitButton))) {
+            CGRect f = [v convertRect:v.bounds toView:root];
+            if (f.size.width <= 120 && CGRectGetMaxY(f) <= root.bounds.size.height * 0.3) return v;
+        }
         [queue addObjectsFromArray:v.subviews];
+    }
+    return nil;
+}
+
+static BOOL NMUPress(UIView *button) {
+    if (!button) return NO;
+    if ([button isKindOfClass:[UIControl class]] && ((UIControl *)button).allTargets.count) {
+        [(UIControl *)button sendActionsForControlEvents:UIControlEventTouchUpInside];
+        return YES;
+    }
+    return [button accessibilityActivate];
+}
+
+// A full-screen view laid directly on the window, above the app's own screens.
+static UIView *NMUOverlay(UIWindow *w) {
+    UIView *root = w.rootViewController.viewIfLoaded;
+    for (UIView *v in w.subviews.reverseObjectEnumerator) {
+        if (v.hidden || v.alpha < 0.01 || (root && [root isDescendantOfView:v])) continue;
+        if (v.bounds.size.width < w.bounds.size.width * 0.9 || v.bounds.size.height < w.bounds.size.height * 0.9) continue;
+        if (nmu_is_prompt(NMUScan(v))) return v;
     }
     return nil;
 }
@@ -213,7 +253,9 @@ static BOOL NMUAppearedNear(UIViewController *vc, CFTimeInterval t) {
 
 #pragma mark - Closing it
 
-static BOOL gStopped;          // it kept coming back: leave it on screen until the app restarts
+static BOOL gStopped;          // the alert kept coming back: leave it on screen until the app restarts
+static BOOL gLearnedStopped;   // the same for blocked screens
+static CFTimeInterval gBusyUntil;   // a close is under way
 static __weak UIView *gVeiled;
 
 static void NMUUnveil(void) {
@@ -226,7 +268,7 @@ static void NMUVeil(UIViewController *vc) {
     CFTimeInterval sig = NMUSignalTime();
     if (gStopped || !NMUOn(kCloseAlert, YES) || !sig || CACurrentMediaTime() - sig > kSignalWindow) return;
     UIViewController *modal = NMUModalRoot(vc);
-    if (!modal.isBeingPresented || !modal.viewIfLoaded || modal.view == gVeiled || modal.view.alpha < 1) return;
+    if ([modal isKindOfClass:[NMUNavigation class]] || !modal.isBeingPresented || !modal.viewIfLoaded || modal.view == gVeiled || modal.view.alpha < 1) return;
     NMUUnveil();
     gVeiled = modal.view;
     modal.view.alpha = 0;
@@ -268,34 +310,58 @@ static void NMUToast(UIWindow *w, NSString *text) {
     [UIView animateWithDuration:0.3 delay:4 options:0 animations:^{ l.alpha = 0; } completion:^(__unused BOOL done) { [l removeFromSuperview]; }];
 }
 
-// Once per app, so it is clear that the tweak works. Never again after that.
-static void NMUShowNoticeOnce(UIWindow *w) {
-    static NSString *const key = @"NoMetaUpdateAlertNoticeShown";
-    if (!w || w.hidden || [NMUDefaults() boolForKey:key]) return;
-    [NMUDefaults() setBool:YES forKey:key];
-    NMUToast(w, NMUText(@"NoMetaUpdateAlert סגר את המסך. להגדרות: לחיצה ארוכה עם 3 אצבעות",
-                        @"NoMetaUpdateAlert closed a screen. For settings, press and hold with 3 fingers"));
+static NSString *NMUHint(void) {
+    return NMUText(@"להגדרות: לחיצה ארוכה עם 3 אצבעות", @"For settings, press and hold with 3 fingers");
 }
 
-// Did it really go away? If not, show it again and give the next check a chance.
-static void NMUVerifyClosed(UIView *closed, UIWindow *w, NSString *how, BOOL test) {
+// Once per app, shortly after opening it: shows that the tweak is loaded and how to reach the settings.
+static void NMUWelcomeOnce(UIWindow *w) {
+    static NSString *const key = @"NoMetaUpdateAlertWelcome";
+    if ([NMUDefaults() boolForKey:key]) return;
+    __weak UIWindow *window = w;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+        if (!window || window.hidden || [NMUDefaults() boolForKey:key]) return;
+        [NMUDefaults() setBool:YES forKey:key];
+        NMUToast(window, [NMUText(@"NoMetaUpdateAlert פועל. ", @"NoMetaUpdateAlert is on. ") stringByAppendingString:NMUHint()]);
+    });
+}
+
+typedef NS_ENUM(NSInteger, NMUKind) { NMUKindAlert, NMUKindLearned, NMUKindTest };
+
+static void NMUCountClosed(void) {
+    [NMUDefaults() setInteger:[NMUDefaults() integerForKey:kCount] + 1 forKey:kCount];
+    [NMUDefaults() setObject:[NSDate date] forKey:kLast];
+}
+
+// Did it really go away? If the X did not do it, close the screen ourselves; then look again.
+static void NMUVerifyClosed(UIView *closed, UIWindow *w, NSString *how, NMUKind kind, dispatch_block_t force) {
     __weak UIView *view = closed;
     __weak UIWindow *window = w;
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.6 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        if (view.window && !view.window.hidden) {
+    gBusyUntil = CACurrentMediaTime() + 1.0;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.9 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        gBusyUntil = 0;
+        if (view.window && !view.window.hidden && !view.hidden) {
             NMULog([@"STILL VISIBLE after " stringByAppendingString:how]);
-            NMUUnveil();
+            if (force) {
+                force();
+                NMUVerifyClosed(view, window, @"forced close", kind, nil);
+            } else {
+                NMUUnveil();
+                NMUScheduleChecks();
+            }
             return;
         }
-        NMULog(@"closed OK");
+        NMUUnveil();                            // the app may show the same view again later
+        NMULog([@"closed OK: " stringByAppendingString:how]);
         UIWindow *target = window.hidden ? nil : window;
-        if (test) {
+        if (kind == NMUKindTest) {
             NMUToast(target, NMUText(@"הבדיקה הצליחה: המסך זוהה ונסגר", @"Test passed: the screen was detected and closed"));
             return;
         }
-        [NMUDefaults() setInteger:[NMUDefaults() integerForKey:kCount] + 1 forKey:kCount];
-        [NMUDefaults() setObject:[NSDate date] forKey:kLast];
-        NMUShowNoticeOnce(target);
+        NMUCountClosed();
+        if (NMUOn(kNotify, NO))
+            NMUToast(target, kind == NMUKindLearned ? NMUText(@"נסגר מסך שחסמת", @"Closed a screen you blocked")
+                                                    : NMUText(@"אזהרת העדכון נסגרה", @"Closed the update alert"));
     });
 }
 
@@ -378,22 +444,32 @@ static NSSet<NSNumber *> *NMULines(UIViewController *piece, BOOL *secure) {
 }
 
 // Same kind of screen, and at least 3 lines and 70% of the remembered ones.
-static BOOL NMUIsLearned(UIViewController *piece) {
+static NSInteger NMULearnedIndex(UIViewController *piece) {     // -1: not blocked
     NSArray *learned = NMULearned();
-    if (!learned.count || [piece isKindOfClass:[UIAlertController class]]) return NO;
+    if (!learned.count || [piece isKindOfClass:[UIAlertController class]]) return -1;
     NSString *name = NSStringFromClass(piece.class);
     NSSet *lines = nil;
-    for (NSDictionary *d in learned) {
+    for (NSUInteger i = 0; i < learned.count; i++) {
+        NSDictionary *d = learned[i];
         if (![d isKindOfClass:[NSDictionary class]] || ![d[@"c"] isEqual:name]) continue;
         BOOL secure = NO;
         if (!lines) lines = NMULines(piece, &secure);
-        if (secure) return NO;                  // never close a login screen
+        if (secure) return -1;                  // never close a login screen
         NSArray *want = d[@"h"];
         NSUInteger hit = 0;
         for (NSNumber *h in want) hit += [lines containsObject:h];
-        if (hit >= 3 && hit * 10 >= want.count * 7) return YES;
+        if (hit >= 3 && hit * 10 >= want.count * 7) return (NSInteger)i;
     }
-    return NO;
+    return -1;
+}
+
+static void NMUCountLearned(NSInteger index) {
+    NSMutableArray *all = [NMULearned() mutableCopy];
+    if (index < 0 || (NSUInteger)index >= all.count) return;
+    NSMutableDictionary *d = [all[(NSUInteger)index] mutableCopy];
+    d[@"n"] = @([d[@"n"] integerValue] + 1);
+    all[(NSUInteger)index] = d;
+    [NMUDefaults() setObject:all forKey:kLearned];
 }
 
 // YES when something was done or logged for this window.
@@ -401,67 +477,91 @@ static BOOL NMUCheckWindow(UIWindow *w) {
     UIViewController *top = NMUTop(w.rootViewController);
     if (!top.viewIfLoaded.window) return NO;
     UIViewController *modal = NMUModalRoot(top);
+    if ([modal isKindOfClass:[NMUNavigation class]]) return YES;   // our settings are open
     UINavigationController *nav = NMUPushedIn(top);
     if (modal.isBeingPresented || modal.isBeingDismissed || top.transitionCoordinator) return NO;  // next check
 
-    CFTimeInterval recent = NMUSignalTime();
-    BOOL signalled = recent && CACurrentMediaTime() - recent <= kSignalWindow;
+    CFTimeInterval sig = NMUSignalTime();
+    BOOL signalled = sig && CACurrentMediaTime() - sig <= kSignalWindow;
     if (!signalled) {
         // Keep ordinary browsing cheap: only opened screens, a few times each.
         int scans = [objc_getAssociatedObject(top, kScanKey) intValue];
         if ((!modal && !nav) || scans >= kMaxScans) return NO;
         objc_setAssociatedObject(top, kScanKey, @(scans + 1), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }
-    BOOL test = [modal isKindOfClass:[NMUTestController class]];
-    BOOL learned = !test && (modal || nav) && NMUIsLearned(NMUPiece(top, modal, nav));
-    if (!learned && !test && !NMUOn(kCloseAlert, YES)) return NO;
-    BOOL seen = learned || nmu_is_prompt(NMUScan(modal ? modal.view : top.view));
-    if (!seen) {
-        // Custom-drawn text: trust the signal only for a screen that opened together with it.
-        CFTimeInterval sig = NMUSignalTime();
-        if (!sig || CACurrentMediaTime() - sig > kSignalWindow) return NO;
-        if (!modal && !nav) return NO;
-        if (!NMUAppearedNear(nav ? nav.topViewController : modal, sig)) return NO;
-    }
 
-    if (!nmu_allow_close(CACurrentMediaTime())) {
-        gStopped = YES;
+    NMUKind kind = [modal isKindOfClass:[NMUTestController class]] ? NMUKindTest : NMUKindAlert;
+    NSInteger learned = kind == NMUKindTest || gLearnedStopped || (!modal && !nav) ? -1 : NMULearnedIndex(NMUPiece(top, modal, nav));
+    if (learned >= 0) kind = NMUKindLearned;
+    if (kind == NMUKindAlert && (gStopped || !NMUOn(kCloseAlert, YES))) return NO;
+
+    NSString *found = nil;
+    UIView *overlay = nil;
+    if (kind == NMUKindLearned) found = @"blocked screen";
+    else if (nmu_is_prompt(NMUScan(modal ? modal.view : top.view))) found = @"view text";
+    else if (signalled && !modal && (overlay = NMUOverlay(w))) found = @"overlay";
+    // Custom-drawn text: trust the signal only for a screen that opened together with it.
+    else if (signalled && (modal || nav) && NMUAppearedNear(nav ? nav.topViewController : modal, sig)) found = @"text signal";
+    if (!found) return NO;
+
+    NSString *where = [NSString stringWithFormat:@"%@ | top=%@ modal=%@ nav=%@ window=%@", kind == NMUKindTest ? @"TEST" : found,
+                       NSStringFromClass(top.class), NSStringFromClass(modal.class), NSStringFromClass(nav.class), NSStringFromClass(w.class)];
+    if (!nmu_allow_close(kind == NMUKindLearned, CACurrentMediaTime())) {
+        if (kind == NMUKindLearned) gLearnedStopped = YES; else gStopped = YES;
         NMUUnveil();
-        NMULog(@"STOPPED: the screen keeps coming back, probably mandatory");
+        NMULog([@"STOPPED, the screen keeps coming back: " stringByAppendingString:where]);
         return YES;
     }
 
-    NSString *how;
-    UIControl *close = nil;
-    UIView *closing = top.view;
-    if (nav) {
-        how = @"pop";
-        [nav popViewControllerAnimated:NO];
+    // Closing it ourselves. Not animated, so that nothing flashes.
+    NSString *forceName = nil;
+    dispatch_block_t force = nil;
+    __weak UIWindow *window = w;
+    __weak UIView *weakOverlay = overlay;
+    __weak UIViewController *weakModal = modal, *weakTop = nav.topViewController;
+    __weak UINavigationController *weakNav = nav;
+    if (overlay) {
+        forceName = @"hide overlay";
+        force = ^{ weakOverlay.hidden = YES; };
+    } else if (nav) {
+        forceName = @"pop";
+        force = ^{ if (weakTop && weakNav.topViewController == weakTop) [weakNav popViewControllerAnimated:NO]; };
     } else if (modal) {
-        how = @"dismiss";
-        [modal.presentingViewController dismissViewControllerAnimated:NO completion:nil];
-    } else if ((close = NMUCloseButton(top.view))) {
-        how = @"close button";
-        [close sendActionsForControlEvents:UIControlEventTouchUpInside];
+        forceName = @"dismiss";
+        force = ^{ if (!weakModal.isBeingDismissed) [weakModal.presentingViewController dismissViewControllerAnimated:NO completion:nil]; };
     } else if (NMUCanHide(w)) {
-        how = @"hide window";
-        w.hidden = YES;
-    } else {
-        how = @"NOT CLOSED";
-        NMUUnveil();
+        forceName = @"hide window";
+        force = ^{ window.hidden = YES; };
     }
-    NMULog([NSString stringWithFormat:@"%@ via %@ | top=%@ modal=%@ nav=%@ window=%@ iOS=%@ app=%@",
-            how, test ? @"TEST" : learned ? @"blocked screen" : seen ? @"view text" : @"text signal",
-            NSStringFromClass(top.class), NSStringFromClass(modal.class), NSStringFromClass(nav.class),
-            NSStringFromClass(w.class), UIDevice.currentDevice.systemVersion,
-            NMUAppVersion()]);
-    NMUVerifyClosed(closing, w, how, test);
+
+    UIView *closing = overlay ?: top.view;
+    NSString *how;
+    if (NMUPress(NMUCloseButton(overlay ?: (modal && !nav ? modal.view : top.view)))) {
+        how = @"close button";
+        if (modal && !nav && modal.view.alpha >= 1) {       // do not show its closing animation
+            NMUUnveil();
+            gVeiled = modal.view;
+            modal.view.alpha = 0;
+        }
+    } else if (force) {
+        how = forceName;
+        force();
+        force = nil;
+    } else {
+        NMUUnveil();
+        NMULog([@"NOT CLOSED, no safe way: " stringByAppendingString:where]);
+        NMUClearSignal();
+        return YES;
+    }
+    NMULog([NSString stringWithFormat:@"%@ via %@", how, where]);
+    if (kind == NMUKindLearned) NMUCountLearned(learned);
+    NMUVerifyClosed(closing, w, how, kind, force);
     NMUClearSignal();
     return YES;
 }
 
 static void NMUCheck(void) {
-    if (gStopped) return;
+    if (CACurrentMediaTime() < gBusyUntil) return;
     for (UIScene *s in UIApplication.sharedApplication.connectedScenes) {
         if (![s isKindOfClass:[UIWindowScene class]]) continue;
         for (UIWindow *w in ((UIWindowScene *)s).windows.reverseObjectEnumerator)
@@ -470,17 +570,212 @@ static void NMUCheck(void) {
 }
 
 static void NMUScheduleChecks(void) {           // main thread
-    if (gStopped) return;
+    if (gStopped && (gLearnedStopped || !NMULearned().count)) return;
     static NSUInteger generation;
     NSUInteger mine = ++generation;
-    const double delays[] = { 0, 0.1, 0.3, 0.7, 1.5, 3.0 };
+    const double delays[] = { 0, 0.1, 0.3, 0.7, 1.5, 3.0, 5.0, 8.0 };
     for (size_t i = 0; i < sizeof delays / sizeof *delays; i++)
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delays[i] * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
             if (mine == generation) NMUCheck();
         });
 }
 
-#pragma mark - Menu: press and hold with three fingers
+// The alert's text was just drawn. If its screen is still sliding in, hide it now.
+static void NMUSignalled(void) {
+    for (UIScene *s in UIApplication.sharedApplication.connectedScenes) {
+        if (![s isKindOfClass:[UIWindowScene class]]) continue;
+        for (UIWindow *w in ((UIWindowScene *)s).windows)
+            if (!w.hidden && w.rootViewController) NMUVeil(NMUTop(w.rootViewController));
+    }
+    NMUScheduleChecks();
+    // Leave a trace when the text was drawn but no screen could be matched to it.
+    CFTimeInterval mine = NMUSignalTime();
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 4 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+        if (mine && NMUSignalTime() == mine && NMUOn(kCloseAlert, YES) && !gStopped) NMULog(@"alert text was drawn, but no matching screen was found");
+    });
+}
+
+#pragma mark - Settings screen: press and hold with three fingers
+
+@interface NMURow : NSObject
+@property (nonatomic, copy) NSString *title, *detail, *key;     // key: a switch for this setting
+@property (nonatomic) BOOL fallback;
+@property (nonatomic) NSInteger learned;                        // index of a blocked screen, or -1
+@property (nonatomic, copy) void (^run)(void);
+@end
+@implementation NMURow
++ (NMURow *)title:(NSString *)t detail:(NSString *)d run:(void (^)(void))run {
+    NMURow *r = [NMURow new];
+    r.title = t; r.detail = d; r.run = run; r.learned = -1;
+    return r;
+}
++ (NMURow *)title:(NSString *)t key:(NSString *)key on:(BOOL)fallback {
+    NMURow *r = [self title:t detail:nil run:nil];
+    r.key = key; r.fallback = fallback;
+    return r;
+}
+@end
+
+@interface NMUSettings : UITableViewController
+@property (nonatomic, weak) UIWindow *window;
+@property (nonatomic, copy) NSString *screenClass;              // the screen below, if it can be blocked at all
+@property (nonatomic, copy) NSArray<NSNumber *> *screenLines;
+@property (nonatomic) BOOL screenSecure;
+@end
+
+@implementation NMUSettings {
+    NSArray<NSArray<NMURow *> *> *_rows;
+    NSArray<NSString *> *_headers, *_footers;
+}
+
+static NSString *NMUDate(id date) {
+    return [date isKindOfClass:[NSDate class]] ?
+        [NSDateFormatter localizedStringFromDate:date dateStyle:NSDateFormatterShortStyle timeStyle:NSDateFormatterShortStyle] : @"-";
+}
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.title = @"NoMetaUpdateAlert";
+    BOOL he = [NMUText(@"he", @"en") isEqual:@"he"];
+    UISemanticContentAttribute direction = he ? UISemanticContentAttributeForceRightToLeft : UISemanticContentAttributeForceLeftToRight;
+    self.tableView.semanticContentAttribute = direction;
+    self.navigationController.navigationBar.semanticContentAttribute = direction;
+    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemDone target:self action:@selector(done)];
+    [self rebuild];
+}
+- (void)done { [self leave:nil]; }
+- (void)leave:(void (^)(void))then {
+    [self.navigationController.presentingViewController dismissViewControllerAnimated:YES completion:then];
+}
+
+- (void)rebuild {
+    __weak NMUSettings *me = self;
+    NSMutableArray *status = [NSMutableArray array];
+    [status addObject:[NMURow title:NMUText(@"מסכים שנסגרו", @"Screens closed")
+                             detail:[NSString stringWithFormat:@"%ld", (long)[NMUDefaults() integerForKey:kCount]] run:nil]];
+    [status addObject:[NMURow title:NMUText(@"הפעם האחרונה", @"Last time") detail:NMUDate([NMUDefaults() objectForKey:kLast]) run:nil]];
+    if (gStopped || gLearnedStopped)
+        [status addObject:[NMURow title:NMUText(@"הסגירה בהשהיה. לחצו כדי להמשיך", @"Paused. Tap to resume") detail:nil run:^{
+            gStopped = gLearnedStopped = NO;
+            nmu_reset_closes();
+            [me rebuild];
+        }]];
+
+    NSArray *options = @[
+        [NMURow title:NMUText(@"סגירת אזהרת העדכון", @"Close the update alert") key:kCloseAlert on:YES],
+        [NMURow title:NMUText(@"חסימת בקשות דירוג", @"Block rating requests") key:kBlockRating on:NO],
+        [NMURow title:NMUText(@"הודעה בכל סגירה", @"Notice after each close") key:kNotify on:NO]];
+
+    NSMutableArray *actions = [NSMutableArray arrayWithObject:
+        [NMURow title:NMUText(@"בדיקה עם מסך לדוגמה", @"Test with a sample screen") detail:nil run:^{ [me test]; }]];
+    if (self.screenClass)
+        [actions addObject:[NMURow title:NMUText(@"לסגור תמיד את המסך שמתחת", @"Always close the screen below") detail:nil run:^{ [me blockScreen]; }]];
+    [actions addObject:[NMURow title:NMUText(@"העתקת היומן", @"Copy the log") detail:nil run:^{ [me copyLog]; }]];
+
+    NSMutableArray *blocked = [NSMutableArray array];
+    [NMULearned() enumerateObjectsUsingBlock:^(NSDictionary *d, NSUInteger i, __unused BOOL *stop) {
+        if (![d isKindOfClass:[NSDictionary class]]) return;
+        NMURow *row = [NMURow title:[NSString stringWithFormat:NMUText(@"מסך %lu", @"Screen %lu"), (unsigned long)i + 1]
+                             detail:[NSString stringWithFormat:NMUText(@"נחסם: %@, נסגר: %ld", @"Blocked: %@, closed: %ld"), NMUDate(d[@"d"]), (long)[d[@"n"] integerValue]]
+                                run:^{ [me confirmUnblock:i]; }];
+        row.learned = (NSInteger)i;
+        [blocked addObject:row];
+    }];
+
+    _rows = @[status, options, actions, blocked];
+    _headers = @[@"", @"", @"", blocked.count ? NMUText(@"מסכים חסומים", @"Blocked screens") : @""];
+    _footers = @[gStopped || gLearnedStopped ? NMUText(@"אותו מסך חזר שוב ושוב בתוך דקה, אז הטוויק הפסיק לסגור אותו.", @"The same screen kept coming back within a minute, so the tweak stopped closing it.") : @"",
+                 @"",
+                 self.screenClass ? NMUText(@"לחסימת מסך אחר: פותחים את ההגדרות כשהוא מוצג.", @"To block another screen, open these settings while it is showing.") : NMUText(@"לחסימת מסך מציק: פותחים את ההגדרות כשהוא מוצג.", @"To block a screen that bothers you, open these settings while it is showing."),
+                 [NSString stringWithFormat:NMUText(@"הטוויק רק מסתיר את האזהרה. פרצת האבטחה ב-iOS %@ נשארת עד שמעדכנים.\n\nגרסה %@, Omri Guez", @"This tweak only hides the alert. The security issue in iOS %@ remains until you update.\n\nVersion %@, Omri Guez"),
+                  UIDevice.currentDevice.systemVersion, NMU_VERSION]];
+    [self.tableView reloadData];
+}
+
+- (NSInteger)numberOfSectionsInTableView:(__unused UITableView *)t { return (NSInteger)_rows.count; }
+- (NSInteger)tableView:(__unused UITableView *)t numberOfRowsInSection:(NSInteger)s { return (NSInteger)_rows[(NSUInteger)s].count; }
+- (NSString *)tableView:(__unused UITableView *)t titleForHeaderInSection:(NSInteger)s { NSString *x = _headers[(NSUInteger)s]; return x.length ? x : nil; }
+- (NSString *)tableView:(__unused UITableView *)t titleForFooterInSection:(NSInteger)s { NSString *x = _footers[(NSUInteger)s]; return x.length ? x : nil; }
+- (NMURow *)row:(NSIndexPath *)p { return _rows[(NSUInteger)p.section][(NSUInteger)p.row]; }
+
+- (UITableViewCell *)tableView:(__unused UITableView *)t cellForRowAtIndexPath:(NSIndexPath *)p {
+    NMURow *row = [self row:p];
+    UITableViewCell *c = [[UITableViewCell alloc] initWithStyle:row.learned >= 0 ? UITableViewCellStyleSubtitle : UITableViewCellStyleValue1 reuseIdentifier:nil];
+    c.textLabel.text = row.title;
+    c.textLabel.numberOfLines = 0;
+    c.detailTextLabel.text = row.detail;
+    c.selectionStyle = row.run ? UITableViewCellSelectionStyleDefault : UITableViewCellSelectionStyleNone;
+    if (row.run && row.learned < 0) c.textLabel.textColor = UIColor.systemBlueColor;
+    if (row.key) {
+        UISwitch *sw = [UISwitch new];
+        sw.on = NMUOn(row.key, row.fallback);
+        sw.accessibilityLabel = row.title;
+        [sw addTarget:self action:@selector(switched:) forControlEvents:UIControlEventValueChanged];
+        objc_setAssociatedObject(sw, @selector(switched:), row.key, OBJC_ASSOCIATION_COPY_NONATOMIC);
+        c.accessoryView = sw;
+    }
+    return c;
+}
+- (void)switched:(UISwitch *)sw { [NMUDefaults() setBool:sw.on forKey:objc_getAssociatedObject(sw, @selector(switched:))]; }
+- (void)tableView:(UITableView *)t didSelectRowAtIndexPath:(NSIndexPath *)p {
+    [t deselectRowAtIndexPath:p animated:YES];
+    NMURow *row = [self row:p];
+    if (row.run) row.run();
+}
+- (BOOL)tableView:(__unused UITableView *)t canEditRowAtIndexPath:(NSIndexPath *)p { return [self row:p].learned >= 0; }
+- (void)tableView:(__unused UITableView *)t commitEditingStyle:(UITableViewCellEditingStyle)style forRowAtIndexPath:(NSIndexPath *)p {
+    if (style == UITableViewCellEditingStyleDelete) [self unblock:(NSUInteger)[self row:p].learned];
+}
+
+- (void)confirmUnblock:(NSUInteger)i {
+    UIAlertController *a = [UIAlertController alertControllerWithTitle:NMUText(@"לבטל את החסימה של המסך הזה?", @"Unblock this screen?") message:nil preferredStyle:UIAlertControllerStyleAlert];
+    [a addAction:[UIAlertAction actionWithTitle:NMUText(@"ביטול החסימה", @"Unblock") style:UIAlertActionStyleDestructive handler:^(__unused UIAlertAction *x) { [self unblock:i]; }]];
+    [a addAction:[UIAlertAction actionWithTitle:NMUText(@"להשאיר חסום", @"Keep blocked") style:UIAlertActionStyleCancel handler:nil]];
+    [self presentViewController:a animated:YES completion:nil];
+}
+- (void)unblock:(NSUInteger)i {
+    NSMutableArray *all = [NMULearned() mutableCopy];
+    if (i < all.count) [all removeObjectAtIndex:i];
+    [NMUDefaults() setObject:all forKey:kLearned];
+    [self rebuild];
+}
+
+- (void)copyLog {
+    NSString *log = [NSString stringWithContentsOfFile:NMULogPath() encoding:NSUTF8StringEncoding error:nil];
+    if (log.length) UIPasteboard.generalPasteboard.string = [NSString stringWithFormat:@"NoMetaUpdateAlert %@, iOS %@, %@ %@\n%@",
+        NMU_VERSION, UIDevice.currentDevice.systemVersion, NSBundle.mainBundle.bundleIdentifier, NMUAppVersion(), log];
+    NMUToast(self.view.window, log.length ? NMUText(@"היומן הועתק", @"Log copied") : NMUText(@"היומן ריק", @"The log is empty"));
+}
+
+- (void)test {
+    UIWindow *w = self.window;
+    [self leave:^{
+        UIViewController *top = NMUTop(w.rootViewController);
+        if (!top.viewIfLoaded.window) return;
+        gStopped = NO;
+        nmu_reset_closes();
+        NMUClearSignal();
+        NMULog(@"test started");
+        NMUTestController *t = [NMUTestController new];
+        t.modalPresentationStyle = UIModalPresentationFullScreen;
+        [top presentViewController:t animated:YES completion:nil];
+    }];
+}
+
+- (void)blockScreen {
+    UIWindow *w = self.window;
+    NSString *problem = nil;
+    if (self.screenSecure) problem = NMUText(@"אי אפשר לחסום מסך עם סיסמה", @"A screen with a password cannot be blocked");
+    else if (self.screenLines.count < 3 || self.screenLines.count > 40)
+        problem = NMUText(@"אי אפשר לזהות את המסך הזה בביטחון, אז הוא לא נחסם", @"This screen cannot be recognised reliably, so it was not blocked");
+    if (problem) { NMUToast(self.view.window, problem); return; }
+    NSArray *all = [NMULearned() arrayByAddingObject:@{ @"c": self.screenClass, @"h": self.screenLines, @"d": [NSDate date], @"n": @0 }];
+    if (all.count > 20) all = [all subarrayWithRange:NSMakeRange(all.count - 20, 20)];
+    [NMUDefaults() setObject:all forKey:kLearned];
+    NMULog([NSString stringWithFormat:@"blocked a screen: %@, %lu lines", self.screenClass, (unsigned long)self.screenLines.count]);
+    [self leave:^{ NMUToast(w, NMUText(@"המסך ייסגר מעכשיו לבד. אפשר לבטל בהגדרות", @"This screen will now close by itself. You can undo it in the settings")); }];
+}
+@end
 
 @interface NMUMenu : NSObject <UIGestureRecognizerDelegate>
 @end
@@ -494,7 +789,8 @@ static void NMUScheduleChecks(void) {           // main thread
 
 - (void)attach:(UIWindow *)w {
     static const void *key = &key;
-    if (objc_getAssociatedObject(w, key)) return;
+    NSString *name = NSStringFromClass(w.class);
+    if (objc_getAssociatedObject(w, key) || [name containsString:@"Keyboard"] || [name containsString:@"TextEffects"]) return;
     objc_setAssociatedObject(w, key, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     UILongPressGestureRecognizer *g = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(pressed:)];
     g.numberOfTouchesRequired = 3;
@@ -513,94 +809,58 @@ static void NMUScheduleChecks(void) {           // main thread
 - (void)openIn:(UIWindow *)w {
     UIViewController *top = NMUTop(w.rootViewController);
     if (!top.viewIfLoaded.window || [top isKindOfClass:[UIAlertController class]] || top.transitionCoordinator) return;
-    NSDate *last = [NMUDefaults() objectForKey:kLast];
-    NSString *when = [last isKindOfClass:[NSDate class]] ?
-        [NSDateFormatter localizedStringFromDate:last dateStyle:NSDateFormatterShortStyle timeStyle:NSDateFormatterShortStyle] : @"-";
-    NSString *info = [NSString stringWithFormat:NMUText(@"מסכים שנסגרו באפליקציה הזו: %ld\nהפעם האחרונה: %@", @"Screens closed in this app: %ld\nLast time: %@"),
-                      (long)[NMUDefaults() integerForKey:kCount], when];
-    if (gStopped) info = [info stringByAppendingString:NMUText(@"\nהסגירה נעצרה עד לפתיחה מחדש, כי המסך חזר שוב ושוב", @"\nPaused until you reopen the app, because the screen kept coming back")];
-    UIAlertController *a = [UIAlertController alertControllerWithTitle:[@"NoMetaUpdateAlert " stringByAppendingString:NMU_VERSION]
-                                                               message:info preferredStyle:UIAlertControllerStyleAlert];
-    __weak UIWindow *window = w;
-    void (^add)(NSString *, UIAlertActionStyle, void (^)(void)) = ^(NSString *title, UIAlertActionStyle style, void (^run)(void)) {
-        [a addAction:[UIAlertAction actionWithTitle:title style:style handler:^(__unused UIAlertAction *x) { if (run) run(); }]];
-    };
-    NSString *on = NMUText(@"פועל", @"on"), *off = NMUText(@"כבוי", @"off");
-
-    add(NMUText(@"בדיקה עם מסך לדוגמה", @"Test with a sample screen"), UIAlertActionStyleDefault, ^{ [self testIn:window]; });
-    BOOL closing = NMUOn(kCloseAlert, YES), rating = NMUOn(kBlockRating, NO);
-    add([NSString stringWithFormat:@"%@: %@", NMUText(@"סגירת אזהרת העדכון", @"Close the update alert"), closing ? on : off], UIAlertActionStyleDefault, ^{
-        [NMUDefaults() setBool:!closing forKey:kCloseAlert];
-        [self reopenIn:window];
-    });
-    add([NSString stringWithFormat:@"%@: %@", NMUText(@"חסימת בקשות דירוג", @"Block rating requests"), rating ? on : off], UIAlertActionStyleDefault, ^{
-        [NMUDefaults() setBool:!rating forKey:kBlockRating];
-        [self reopenIn:window];
-    });
     UIViewController *modal = NMUModalRoot(top);
-    UINavigationController *nav = NMUPushedIn(top);
+    if ([modal isKindOfClass:[NMUNavigation class]] || [modal isKindOfClass:[NMUTestController class]]) return;
+    NMUSettings *s = [[NMUSettings alloc] initWithStyle:UITableViewStyleInsetGrouped];
+    s.window = w;
     if (modal) {                                // only screens that opened on top of the app
-        UIViewController *piece = NMUPiece(top, modal, nav);
-        add(NMUText(@"לסגור תמיד את המסך הזה", @"Always close this screen"), UIAlertActionStyleDefault, ^{ [self learn:piece in:window]; });
+        UIViewController *piece = NMUPiece(top, modal, NMUPushedIn(top));
+        BOOL secure = NO;
+        s.screenLines = NMULines(piece, &secure).allObjects;
+        s.screenSecure = secure;
+        s.screenClass = NSStringFromClass(piece.class);
     }
-    NSUInteger n = NMULearned().count;
-    if (n) add([NSString stringWithFormat:NMUText(@"ביטול המסכים החסומים (%lu)", @"Unblock all screens (%lu)"), (unsigned long)n], UIAlertActionStyleDestructive, ^{
-        [NMUDefaults() removeObjectForKey:kLearned];
-        NMUToast(window, NMUText(@"אף מסך לא חסום עכשיו", @"No screens are blocked now"));
-    });
-    add(NMUText(@"העתקת היומן", @"Copy the log"), UIAlertActionStyleDefault, ^{
-        NSString *log = [NSString stringWithContentsOfFile:NMULogPath() encoding:NSUTF8StringEncoding error:nil];
-        if (log.length) UIPasteboard.generalPasteboard.string = log;
-        NMUToast(window, log.length ? NMUText(@"היומן הועתק", @"Log copied") : NMUText(@"היומן ריק", @"The log is empty"));
-    });
-    add(NMUText(@"סגירה", @"Close"), UIAlertActionStyleCancel, nil);
-    [top presentViewController:a animated:YES completion:nil];
-}
-
-- (void)after:(double)s run:(dispatch_block_t)b {
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(s * NSEC_PER_SEC)), dispatch_get_main_queue(), b);
-}
-- (void)reopenIn:(UIWindow *)w { [self after:0.4 run:^{ if (w) [self openIn:w]; }]; }
-
-- (void)testIn:(UIWindow *)w {
-    [self after:0.5 run:^{
-        UIViewController *top = NMUTop(w.rootViewController);
-        if (!top.viewIfLoaded.window) return;
-        gStopped = NO;
-        nmu_reset_closes();
-        NMUClearSignal();
-        NMULog(@"test started");
-        NMUTestController *t = [NMUTestController new];
-        t.modalPresentationStyle = UIModalPresentationFullScreen;
-        [top presentViewController:t animated:YES completion:nil];
-    }];
-}
-
-- (void)learn:(UIViewController *)piece in:(UIWindow *)w {
-    BOOL secure = NO;
-    NSArray *lines = NMULines(piece, &secure).allObjects;
-    if (secure) {
-        NMUToast(w, NMUText(@"אי אפשר לחסום מסך עם סיסמה", @"A screen with a password cannot be blocked"));
-        return;
-    }
-    if (lines.count < 3 || lines.count > 40) {
-        NMUToast(w, NMUText(@"אי אפשר לזהות את המסך הזה בביטחון, אז הוא לא נחסם", @"This screen cannot be recognised reliably, so it was not blocked"));
-        return;
-    }
-    NSArray *all = [NMULearned() arrayByAddingObject:@{ @"c": NSStringFromClass(piece.class), @"h": lines }];
-    if (all.count > 20) all = [all subarrayWithRange:NSMakeRange(all.count - 20, 20)];
-    [NMUDefaults() setObject:all forKey:kLearned];
-    NMULog([NSString stringWithFormat:@"blocked a screen: %@, %lu lines", NSStringFromClass(piece.class), (unsigned long)lines.count]);
-    NMUToast(w, NMUText(@"המסך ייסגר מעכשיו לבד. אפשר לבטל מהתפריט", @"This screen will now close by itself. You can undo it from the menu"));
+    [top presentViewController:[[NMUNavigation alloc] initWithRootViewController:s] animated:YES completion:nil];
 }
 @end
 
+// A sheet that is opening: if its text is already there, it is hidden before it can be seen.
+static void NMUEarlyLook(UIViewController *vc) {
+    if (!vc.isBeingPresented || !vc.viewIfLoaded || !NMUOn(kCloseAlert, YES) || [vc isKindOfClass:[NMUNavigation class]]) return;
+    if (!nmu_is_prompt(NMUScan(vc.view))) return;
+    os_unfair_lock_lock(&gLock);
+    gSignalTime = CACurrentMediaTime();
+    os_unfair_lock_unlock(&gLock);
+    NMUVeil(vc);
+    NMUScheduleChecks();
+}
+
 #pragma mark - Hooks
+
+// Labels get their text long before it is drawn, and some system drawing never reaches Core Text's public calls.
+%hook UILabel
+- (void)setText:(NSString *)text {
+    %orig;
+    if ([text isKindOfClass:[NSString class]]) NMUNote((__bridge CFStringRef)text);
+}
+- (void)setAttributedText:(NSAttributedString *)text {
+    %orig;
+    if ([text isKindOfClass:[NSAttributedString class]]) NMUNote((__bridge CFStringRef)text.string);
+}
+%end
+
+%hook NSAttributedString
+- (void)drawWithRect:(CGRect)rect options:(NSStringDrawingOptions)options context:(NSStringDrawingContext *)context {
+    NMUNote((__bridge CFStringRef)self.string);
+    %orig;
+}
+%end
 
 %hook UIWindow
 - (void)becomeKeyWindow {
     %orig;
     [[NMUMenu shared] attach:self];
+    if (self.windowLevel == UIWindowLevelNormal && self.rootViewController) NMUWelcomeOnce(self);
 }
 %end
 
@@ -619,10 +879,14 @@ static void NMUScheduleChecks(void) {           // main thread
 - (void)viewWillAppear:(BOOL)animated {
     %orig;
     NMUVeil(self);
+    if (!self.presentingViewController || self.parentViewController || gStopped) return;
+    __weak UIViewController *me = self;
+    dispatch_async(dispatch_get_main_queue(), ^{ NMUEarlyLook(me); });
 }
 - (void)viewDidAppear:(BOOL)animated {
     %orig;
     objc_setAssociatedObject(self, kAppearKey, @(CACurrentMediaTime()), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    objc_setAssociatedObject(self, kScanKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);     // shown again: look again
     NMUScheduleChecks();
 }
 %end
@@ -651,6 +915,18 @@ static void NMUScheduleChecks(void) {           // main thread
 
 %ctor {
     %init;
+    // Back in the app: whatever is on screen gets a fresh look.
+    [NSNotificationCenter.defaultCenter addObserverForName:UIApplicationDidBecomeActiveNotification object:nil queue:NSOperationQueue.mainQueue
+                                                usingBlock:^(__unused NSNotification *n) {
+        for (UIScene *s in UIApplication.sharedApplication.connectedScenes) {
+            if (![s isKindOfClass:[UIWindowScene class]]) continue;
+            for (UIWindow *w in ((UIWindowScene *)s).windows) {
+                UIViewController *top = w.hidden ? nil : NMUTop(w.rootViewController);
+                if (top) objc_setAssociatedObject(top, kScanKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+            }
+        }
+        NMUScheduleChecks();
+    }];
     // One line per launch: no log file at all means that the tweak is not being loaded.
     NMULog([NSString stringWithFormat:@"loaded %@ in %@ %@", NMU_VERSION, NSBundle.mainBundle.bundleIdentifier, NMUAppVersion()]);
 }
