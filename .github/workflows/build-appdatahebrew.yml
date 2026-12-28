@@ -35,6 +35,7 @@ jobs:
       - name: Publish the .deb to debs/
         working-directory: ${{ github.workspace }}
         run: |
+          git checkout -- src
           mkdir -p debs debs-rootful
           cp /tmp/out/*_iphoneos-arm64.deb debs/
           cp /tmp/out/*_iphoneos-arm.deb debs-rootful/
