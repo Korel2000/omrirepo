@@ -14,9 +14,9 @@
 #import "Guard.h"
 
 #ifdef ONA_DEBUG
-#define ONA_VERSION @"1.0.3-debug"
+#define ONA_VERSION @"1.1.0-debug"
 #else
-#define ONA_VERSION @"1.0.3"
+#define ONA_VERSION @"1.1.0"
 #endif
 
 #pragma mark - Log (server and class names only, never mail content or full addresses)
@@ -97,7 +97,7 @@ static BOOL ONAIsAdRow(UIView *cell) {
     for (NSUInteger i = 0; i < queue.count && i < 200; i++) {
         UIView *v = queue[i];
         const char *c = class_getName(object_getClass(v));
-        if (i && (!strncmp(c, "GADNative", 9) || !strncmp(c, "GADMedia", 8) || !strncmp(c, "GADBanner", 9) || !strncmp(c, "GAMBanner", 9) || !strncmp(c, "SMAd", 4))) {
+        if (i && (!strncmp(c, "GADNative", 9) || !strncmp(c, "GADUnified", 10) || !strncmp(c, "DFPBanner", 9) || !strncmp(c, "GADMedia", 8) || !strncmp(c, "GADBanner", 9) || !strncmp(c, "GAMBanner", 9) || !strncmp(c, "SMAd", 4))) {
             ONALogOnce([NSString stringWithFormat:@"ad view %s in %s", c, name]);
             return YES;
         }
@@ -228,7 +228,8 @@ static void ONAHookResume(Class cls) {
 
 // The Google ads SDK loads inside a web view, which the hooks above do not see.
 // Its loaders report "no ad" instead, the way they do when Google has nothing to show.
-static void ONAHookGoogle(NSString *className, SEL failed) {
+// `older` is what the same answer was called in older versions of the SDK, inside older versions of the app.
+static void ONAHookGoogle(NSString *className, SEL failed, SEL older) {
     Class cls = NSClassFromString(className);
     SEL load = NSSelectorFromString(@"loadRequest:");
     ONALogOnce([NSString stringWithFormat:@"%@ %@", className, cls ? @"found" : @"not in this app"]);
@@ -241,9 +242,10 @@ static void ONAHookGoogle(NSString *className, SEL failed) {
                 SEL get = @selector(delegate);
                 if (![me respondsToSelector:get]) return;
                 NSObject *delegate = ((id (*)(id, SEL))objc_msgSend)(me, get);
-                if (![delegate respondsToSelector:failed]) return;
+                SEL tell = [delegate respondsToSelector:failed] ? failed : older;
+                if (!tell || ![delegate respondsToSelector:tell]) return;
                 NSError *none = [NSError errorWithDomain:@"com.google.admob" code:1 userInfo:nil];   // no fill
-                ((void (*)(id, SEL, id, id))objc_msgSend)(delegate, failed, me, none);
+                ((void (*)(id, SEL, id, id))objc_msgSend)(delegate, tell, me, none);
             });
         };
     });
@@ -474,8 +476,9 @@ __attribute__((constructor)) static void ONAInit(void) {
         ONAHookResume(NSClassFromString(@"__NSCFLocalSessionTask") ?: NSClassFromString(@"NSURLSessionTask"));
         if (level >= ONA_NETWORK_ONLY) return;
 
-        ONAHookGoogle(@"GADAdLoader", NSSelectorFromString(@"adLoader:didFailToReceiveAdWithError:"));
-        ONAHookGoogle(@"GADBannerView", NSSelectorFromString(@"bannerView:didFailToReceiveAdWithError:"));
+        ONAHookGoogle(@"GADAdLoader", NSSelectorFromString(@"adLoader:didFailToReceiveAdWithError:"), NULL);
+        ONAHookGoogle(@"GADBannerView", NSSelectorFromString(@"bannerView:didFailToReceiveAdWithError:"),
+                      NSSelectorFromString(@"adView:didFailToReceiveAdWithError:"));
 
         Class table = NSClassFromString(@"UITableViewCell"), grid = NSClassFromString(@"UICollectionViewCell");
         for (Class cls in @[table, grid])

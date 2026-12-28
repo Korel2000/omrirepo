@@ -43,7 +43,7 @@
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "Rootless jailbreaks. Built for iOS 14 and later.",
+          "markdown": "iOS 14 and later, on rootless and rootful jailbreaks. The app itself decides which of its versions your iOS can run.",
           "useSpacing": true
         },
         {
@@ -75,6 +75,17 @@
       "tabname": "Changelog",
       "class": "DepictionStackView",
       "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.1.0",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Recognizes the ad parts of older versions of Yahoo Mail.\n- Installs on rootful jailbreaks, iOS 14 and later",
+          "useSpacing": true
+        },
         {
           "class": "DepictionSubheaderView",
           "title": "1.0.5",

@@ -12,8 +12,8 @@
 
 void NALog(NSString *line);                                             // each line once per launch
 // Replaces a method if it exists and has the expected types, else does nothing. `types` is the return type
-// and then the arguments: v void, @ object, B bool, q whole number, ^ pointer. Asking twice is harmless.
-void NAHook(NSString *className, NSString *selector, const char *types, id (^make)(IMP original, SEL sel));
+// and then the arguments: v void, @ object, B bool, d double, q whole number, ^ pointer. Asking twice is harmless. Answers whether the method is replaced.
+BOOL NAHook(NSString *className, NSString *selector, const char *types, id (^make)(IMP original, SEL sel));
 void NADrop(NSString *className, NSString *selector);                   // the method, which returns nothing, does nothing
 void NABool(NSString *className, NSString *selector, BOOL value);       // the method always answers `value`
 BOOL NAAsk(id obj, NSString *selector);                                 // calls a bool getter if there is one

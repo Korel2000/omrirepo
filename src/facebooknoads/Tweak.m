@@ -39,6 +39,11 @@ static void HookBuilder(NSString *className, NSString *selector) {
 void NAInstall(int level) {
     HookBuilder(@"FBMemModelObject", @"initWithFBPandoTree:");
     HookBuilder(@"FBMemModelObject", @"initWithFBTree:");
+    // Older versions, the ones that iOS 14 to 16 can still run, build feed items in these classes themselves.
+    for (NSString *name in @[@"FBMemNewsFeedEdge", @"FBMemFeedStory"]) {
+        HookBuilder(name, @"initWithFBTree:");
+        HookBuilder(name, @"initWithFBPandoTree:");
+    }
     if (level != NA_FULL) return;
     HookBuilder(@"FBMemModelObjectFactory", @"newFromFBPandoTree:");
     HookBuilder(@"FBMemModelObjectFactory", @"newFromGSPandoTree:");

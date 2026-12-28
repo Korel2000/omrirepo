@@ -14,5 +14,7 @@ int main(void) {
     const char *a[] = {"v", "@\"NSArray\"", "B"}, *b[] = {"@", "^v"}, *c[] = {"v", "@", "Q", "r^v"}, *d[] = {"@", "{shared_ptr=^v}"}, *e[] = {"v", ""};
     assert(na_types_match("v@B", a, 3) && na_types_match("@^", b, 2) && na_types_match("v@q^", c, 4) && na_types_match("@^", d, 2));
     assert(!na_types_match("v@", a, 3) && !na_types_match("v@q", a, 3) && !na_types_match("v@", b, 2) && !na_types_match("v@", e, 2));
+    const char *h[] = {"d", "@", "@"};
+    assert(na_types_match("d@@", h, 3) && !na_types_match("q@@", h, 3) && !na_types_match("d@@", (const char *[]){"f", "@", "@"}, 3));
     puts("match ok");
 }

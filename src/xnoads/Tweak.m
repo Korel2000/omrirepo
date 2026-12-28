@@ -8,6 +8,7 @@
 // XNoAds - removes the ads in X (Twitter).
 // by Omri Guez
 // Names of X components based on NeoFreeBird and BHTwitter.
+#import <UIKit/UIKit.h>
 #import "../noadscore/Core.h"
 #import "../noadscore/Guard.h"
 
@@ -106,18 +107,49 @@ static NSData *CleanAnswer(NSURLRequest *request, NSData *data) {
     return [NSJSONSerialization dataWithJSONObject:clean options:0 error:nil] ?: data;
 }
 
+// Older versions of X, the ones that iOS 14 to 16 can still run, do not hand their lists over in one piece.
+// There an ad row is hidden and gets no height.
+static BOOL IsAdAt(id me, id item, NSIndexPath *path) {
+    SEL sel = NSSelectorFromString(@"itemAtIndexPath:");
+    if (path && [me respondsToSelector:sel]) item = ((id (*)(id, SEL, id))[me methodForSelector:sel])(me, sel, path) ?: item;
+    return item && IsAd(Unwrap(item));
+}
+
+static void InstallRows(NSString *list) {
+    NAHook(list, @"tableViewCellForItem:atIndexPath:", "@@@", ^id(IMP orig, SEL sel) {
+        return ^id(id me, id item, NSIndexPath *path) {
+            static const void *kHidden = &kHidden;
+            UIView *cell = ((id (*)(id, SEL, id, id))orig)(me, sel, item, path);
+            if (![cell isKindOfClass:UIView.class]) return cell;
+            BOOL ad = IsAdAt(me, item, path);
+            // Rows are reused for real posts, so show again what was hidden here.
+            if (ad) cell.hidden = YES;
+            else if (objc_getAssociatedObject(cell, kHidden)) cell.hidden = NO;
+            objc_setAssociatedObject(cell, kHidden, ad ? @YES : nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+            if (ad) NALog(@"hidden row");
+            return cell;
+        };
+    });
+    NAHook(list, @"tableView:heightForRowAtIndexPath:", "d@@", ^id(IMP orig, SEL sel) {
+        return ^double(id me, id table, NSIndexPath *path) {
+            return IsAdAt(me, nil, path) ? 0 : ((double (*)(id, SEL, id, id))orig)(me, sel, table, path);
+        };
+    });
+}
+
 void NAInstall(int level) {
     NSString *list = @"TFNItemsDataViewController";
-    NAHook(list, @"setSections:restoreScrollPosition:", "v@B", ^id(IMP orig, SEL sel) {
+    BOOL set = NAHook(list, @"setSections:restoreScrollPosition:", "v@B", ^id(IMP orig, SEL sel) {
         return ^(id me, NSArray *sections, BOOL restore) {
             ((void (*)(id, SEL, id, BOOL))orig)(me, sel, Clean(sections), restore);
         };
     });
-    NAHook(list, @"updateSections:reconfigureItemIdentifiers:withRowAnimation:completion:", "v@@q@", ^id(IMP orig, SEL sel) {
+    BOOL update = NAHook(list, @"updateSections:reconfigureItemIdentifiers:withRowAnimation:completion:", "v@@q@", ^id(IMP orig, SEL sel) {
         return ^(id me, NSArray *sections, id identifiers, long long animation, id completion) {
             ((void (*)(id, SEL, id, id, long long, id))orig)(me, sel, Clean(sections), identifiers, animation, completion);
         };
     });
+    if (!set || !update) InstallRows(list);
     if (level != NA_FULL) return;
     NABool(@"TFNTwitterAPICommandContext", @"allowPromotedContent", NO);
     NABool(@"TFNTwitterAccount", @"isVideoDynamicAdEnabled", NO);

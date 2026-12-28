@@ -43,24 +43,24 @@ void NALog(NSString *line) {
 
 #pragma mark - Hooks
 
-void NAHook(NSString *className, NSString *selector, const char *types, id (^make)(IMP, SEL)) {
+BOOL NAHook(NSString *className, NSString *selector, const char *types, id (^make)(IMP, SEL)) {
     static NSMutableSet *done;
     if (!done) done = [NSMutableSet set];
     NSString *key = [NSString stringWithFormat:@"%@ %@", className, selector];
-    if ([done containsObject:key]) return;
+    if ([done containsObject:key]) return YES;
     Class cls = NSClassFromString(className);
     SEL sel = NSSelectorFromString(selector);
     Method m = cls ? class_getInstanceMethod(cls, sel) : NULL;
-    if (!m) { NALog([@"not here: " stringByAppendingString:key]); return; }
+    if (!m) { NALog([@"not here: " stringByAppendingString:key]); return NO; }
     int count = (int)method_getNumberOfArguments(m) - 1;                // the return type and the arguments, without self and _cmd
     if (types) {
         char *have[16];
-        if (count > 16) return;
+        if (count > 16) return NO;
         have[0] = method_copyReturnType(m);
         for (int i = 1; i < count; i++) have[i] = method_copyArgumentType(m, i + 1);
         bool same = na_types_match(types, (const char *const *)have, count);
         for (int i = 0; i < count; i++) free(have[i]);
-        if (!same) { NALog([NSString stringWithFormat:@"other types: %@ %s", key, method_getTypeEncoding(m)]); return; }
+        if (!same) { NALog([NSString stringWithFormat:@"other types: %@ %s", key, method_getTypeEncoding(m)]); return NO; }
     }
     [done addObject:key];
     IMP original = method_getImplementation(m);
@@ -68,6 +68,7 @@ void NAHook(NSString *className, NSString *selector, const char *types, id (^mak
     // Adds an override if the method is only inherited, so that the superclass stays untouched.
     if (!class_addMethod(cls, sel, replacement, method_getTypeEncoding(m))) method_setImplementation(m, replacement);
     NALog([@"hooked: " stringByAppendingString:key]);
+    return YES;
 }
 
 static char NAReturnType(Class cls, NSString *selector) {
