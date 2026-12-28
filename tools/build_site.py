@@ -17,6 +17,7 @@ from catalog import CATALOG, SHOTS
 from prepare_debs import is_own, what
 
 BASE = "https://korel2000.github.io/omrirepo/"
+SOURCE = "https://omrirepo.vercel.app/"   # the address people add to Sileo: downloads through it are counted
 SUPPORT_URL = "https://github.com/Korel2000/omrirepo/issues"
 def copyright_view(pid):
     en = "\u00a9 2026 Omri Guez. This " + ("translation" if "hebrew" in pid or "he-locale" in pid else "tweak") + " is the work of Omri Guez; it may not be uploaded to another repository or republished without his written permission."
@@ -85,7 +86,7 @@ def install_page(p, up="../"):
 <main class="wrap pkg">
 <div class="id"><img class="ic" src="{e(p["icon_page"])}" onerror="this.onerror=null;this.src='../icons/default.png'" alt="" width="96" height="96"><div><h1>{heading}</h1>{author}</div></div>
 <div class="cta"><a class="btn main" href="sileo://package/{e(p["id"])}">{both("Open in Sileo", "פתיחה ב-Sileo")}</a>{files}<a class="btn second" style="background:var(--deep);color:#fff" href="{up}feedback.html?p={e(p["id"])}">{both("Send feedback", "שליחת פידבק")}</a></div>
-<p class="hint">{both(f'Not opening? <a href="sileo://source/{BASE}">Add the source to Sileo</a> first.', f'לא נפתח? קודם <a href="sileo://source/{BASE}">מוסיפים את הסורס ל-Sileo</a>.')}</p>
+<p class="hint">{both(f'Not opening? <a href="sileo://source/{SOURCE}">Add the source to Sileo</a> first.', f'לא נפתח? קודם <a href="sileo://source/{SOURCE}">מוסיפים את הסורס ל-Sileo</a>.')}</p>
 <div class="about">{both(e(p["en"]), e(p["he"]), "p")}</div>
 {shots}<dl>{rows}</dl>
 {(lambda c: both(e(c[0]), e(c[1]), "p"))(copyright_view(p["id"])) if is_own(p["id"]) else ""}
@@ -114,8 +115,8 @@ def home(packages):
 <div class="hero"><div>
 <h1>{both("Omri’s Repository", "הסורס של עומרי")}</h1>
 {both(en, he, "p").replace('class="t"', 'class="t lead"')}
-<div class="cta"><a class="btn main" href="sileo://source/{BASE}">{both("Add to Sileo", "הוספה ל-Sileo")}</a><a class="btn second" href="zbra://sources/add/{BASE}">{both("Add to Zebra", "הוספה ל-Zebra")}</a></div>
-<div class="copy"><bdi>{BASE.removeprefix("https://").rstrip("/")}</bdi><button id="copy" type="button" data-url="{BASE}"><span class="t" lang="en" data-done="Copied">Copy address</span><span class="t" lang="he" data-done="הועתק">העתקת הכתובת</span></button></div>
+<div class="cta"><a class="btn main" href="sileo://source/{SOURCE}">{both("Add to Sileo", "הוספה ל-Sileo")}</a><a class="btn second" href="zbra://sources/add/{SOURCE}">{both("Add to Zebra", "הוספה ל-Zebra")}</a></div>
+<div class="copy"><bdi>{SOURCE.removeprefix("https://").rstrip("/")}</bdi><button id="copy" type="button" data-url="{SOURCE}"><span class="t" lang="en" data-done="Copied">Copy address</span><span class="t" lang="he" data-done="הועתק">העתקת הכתובת</span></button></div>
 </div>
 <div class="parcel" aria-hidden="true"><svg viewBox="0 0 320 150"><path d="M160 0L300 44 160 88 20 44z" fill="#052266"/></svg>{rising}<svg viewBox="0 0 320 150"><path d="M20 44l140 44v62L20 106z" fill="#dbe6ff"/><path d="M300 44L160 88v62l140-44z" fill="#fff"/></svg></div>
 </div></div></header>
