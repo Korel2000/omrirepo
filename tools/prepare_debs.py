@@ -46,7 +46,10 @@ def what(pkg):
     return "a Hebrew translation (the translated texts)" if ("hebrew" in pkg or "he-locale" in pkg) else "a tweak and its source code"
 
 def build(tree, out):
-    run("dpkg-deb", "--root-owner-group", "-Zgzip", "-b", tree, out)
+    # Same input, same bytes: the package must have the same size and hash in every deployment of the repository,
+    # otherwise a phone that still holds an older Packages file stalls on the download.
+    env = dict(os.environ, SOURCE_DATE_EPOCH="1798000000")
+    subprocess.run(["dpkg-deb", "--root-owner-group", "-Zgzip", "-b", tree, out], check=True, capture_output=True, env=env)
 
 def stamp(tree, pkg, prefix):
     d = os.path.join(tree, prefix.strip("/"), "usr/share/doc", pkg)
