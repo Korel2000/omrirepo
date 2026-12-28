@@ -14,9 +14,15 @@ Texts come from tools/catalog.py; a package that is not there uses its own name 
 import hashlib, html, json, os, re, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from catalog import CATALOG, SHOTS
+from prepare_debs import is_own, what
 
 BASE = "https://korel2000.github.io/omrirepo/"
 SUPPORT_URL = "https://github.com/Korel2000/omrirepo/issues"
+def copyright_view(pid):
+    en = "\u00a9 2026 Omri Guez. This " + ("translation" if "hebrew" in pid or "he-locale" in pid else "tweak") + " is the work of Omri Guez; it may not be uploaded to another repository or republished without his written permission."
+    he = "\u00a9 2026 \u05e2\u05d5\u05de\u05e8\u05d9 \u05d2\u05d5\u05d0\u05d6. \u05d0\u05e1\u05d5\u05e8 \u05dc\u05d4\u05e2\u05dc\u05d5\u05ea \u05dc\u05e1\u05d5\u05e8\u05e1 \u05d0\u05d7\u05e8 \u05d0\u05d5 \u05dc\u05e4\u05e8\u05e1\u05dd \u05de\u05d7\u05d3\u05e9 \u05d1\u05dc\u05d9 \u05d0\u05d9\u05e9\u05d5\u05e8 \u05d1\u05db\u05ea\u05d1 \u05de\u05de\u05e0\u05d5."
+    return en, he
+
 FEEDBACK_URL = BASE + "feedback.html?p="
 FEEDBACK_TITLE = "Send feedback \u00b7 \u05e9\u05dc\u05d9\u05d7\u05ea \u05e4\u05d9\u05d3\u05d1\u05e7"
 SUPPORT_TITLE = "Support \u00b7 \u05ea\u05de\u05d9\u05db\u05d4"
@@ -82,6 +88,7 @@ def install_page(p, up="../"):
 <p class="hint">{both(f'Not opening? <a href="sileo://source/{BASE}">Add the source to Sileo</a> first.', f'לא נפתח? קודם <a href="sileo://source/{BASE}">מוסיפים את הסורס ל-Sileo</a>.')}</p>
 <div class="about">{both(e(p["en"]), e(p["he"]), "p")}</div>
 {shots}<dl>{rows}</dl>
+{(lambda c: both(e(c[0]), e(c[1]), "p"))(copyright_view(p["id"])) if is_own(p["id"]) else ""}
 </main>''', up, f'p/{p["id"]}.html')
 
 def size(n):
@@ -127,6 +134,8 @@ def sileo_page(p):
             views.append({"class": "DepictionTableTextView", "title": author, "text": p["author"]})
         views.append({"class": "DepictionTableButtonView", "title": FEEDBACK_TITLE,
                       "action": FEEDBACK_URL + p["id"], "openExternal": True})
+        if is_own(p["id"]):
+            views.append({"class": "DepictionMarkdownView", "markdown": copyright_view(p["id"])[0 if name == "English" else 1], "useSpacing": True})
         views.append({"class": "DepictionTableButtonView", "title": SUPPORT_TITLE,
                       "action": SUPPORT_URL, "openExternal": True})
         return {"tabname": name, "class": "DepictionStackView", "views": views}
@@ -145,6 +154,8 @@ def add_feedback(path, pid):
         views = st.get("views")
         if st.get("class") == "DepictionStackView" and isinstance(views, list) and not any(isinstance(x, dict) and x.get("action", "").startswith(FEEDBACK_URL) for x in views):
             views.append(dict(btn))
+            if is_own(pid):
+                views.append({"class": "DepictionMarkdownView", "markdown": copyright_view(pid)[1 if st.get("tabname") in ("עברית", "Hebrew") else 0], "useSpacing": True})
     json.dump(d, open(path, "w", encoding="utf-8"), ensure_ascii=False)
 
 def main():

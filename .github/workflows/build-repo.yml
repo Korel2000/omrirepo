@@ -25,6 +25,9 @@ jobs:
       - name: Install dpkg-dev
         run: sudo apt-get update && sudo apt-get install -y dpkg-dev
 
+      - name: Add copyright notices and rootful packages (iOS 14+)
+        run: python3 tools/prepare_debs.py
+
       - name: Generate Packages file and website
         run: |
           dpkg-scanpackages debs /dev/null > Packages

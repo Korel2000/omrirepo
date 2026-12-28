@@ -2,13 +2,15 @@
 
 © 2026 Omri Guez (Korel2000)
 
-This notice covers what Omri Guez made in this repository: his tweaks and their source code, his Hebrew translations, and the texts, icons and website of the repository.
+This notice covers what Omri Guez made in this repository: his tweaks and their source code, his Hebrew translations (every package whose name ends in "hebrew" or "he-locale"), and the texts, icons and website of the repository.
 
 **Without written permission from Omri Guez, you may not:**
 - upload these packages to another repository, or publish them anywhere else;
 - publish changed or renamed versions of them;
 - remove or replace the author's name;
 - copy the source code, texts or icons into another project.
+
+Every package of his also carries this notice inside it, in `/usr/share/doc/<package>/copyright`, and in its page in Sileo and on the website.
 
 **You may** install the packages for yourself, and share a link to https://korel2000.github.io/omrirepo/
 
