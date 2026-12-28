@@ -21,7 +21,7 @@ SOURCE = BASE   # the address people add to Sileo
 SUPPORT_URL = "https://github.com/Korel2000/omrirepo/issues"
 def copyright_view(pid):
     en = "\u00a9 2026 Omri Guez. This " + ("translation" if "hebrew" in pid or "he-locale" in pid else "tweak") + " is the work of Omri Guez; it may not be uploaded to another repository or republished without his written permission."
-    he = "\u00a9 2026 \u05e2\u05d5\u05de\u05e8\u05d9 \u05d2\u05d5\u05d0\u05d6. \u05d0\u05e1\u05d5\u05e8 \u05dc\u05d4\u05e2\u05dc\u05d5\u05ea \u05dc\u05e1\u05d5\u05e8\u05e1 \u05d0\u05d7\u05e8 \u05d0\u05d5 \u05dc\u05e4\u05e8\u05e1\u05dd \u05de\u05d7\u05d3\u05e9 \u05d1\u05dc\u05d9 \u05d0\u05d9\u05e9\u05d5\u05e8 \u05d1\u05db\u05ea\u05d1 \u05de\u05de\u05e0\u05d5."
+    he = "\u00a9 2026 \u05e2\u05d5\u05de\u05e8\u05d9 \u05d2\u05d6. \u05d0\u05e1\u05d5\u05e8 \u05dc\u05d4\u05e2\u05dc\u05d5\u05ea \u05dc\u05e1\u05d5\u05e8\u05e1 \u05d0\u05d7\u05e8 \u05d0\u05d5 \u05dc\u05e4\u05e8\u05e1\u05dd \u05de\u05d7\u05d3\u05e9 \u05d1\u05dc\u05d9 \u05d0\u05d9\u05e9\u05d5\u05e8 \u05d1\u05db\u05ea\u05d1 \u05de\u05de\u05e0\u05d5."
     return en, he
 
 FEEDBACK_URL = BASE + "feedback.html?p="
@@ -58,8 +58,8 @@ def page(title, description, image, body, up, path=""):
 <body>
 {body}
 <footer><div class="wrap">
-{both("Maintained by Omri Guez. Every package belongs to its author.", "מתוחזק על ידי עומרי גואז. כל חבילה שייכת ליוצר שלה.", "p")}
-{both('© Omri Guez. Do not upload his tweaks and translations to another repository without written permission. <a href="https://github.com/Korel2000/omrirepo/blob/main/COPYRIGHT.md">Copyright notice</a>', '© עומרי גואז. אין להעלות את הטוויקים והתרגומים שלו לסורס אחר בלי אישור בכתב. <a href="https://github.com/Korel2000/omrirepo/blob/main/COPYRIGHT.md">הודעת זכויות יוצרים</a>', "p")}
+{both("Maintained by Omri Guez. Every package belongs to its author.", "מתוחזק על ידי עומרי גז. כל חבילה שייכת ליוצר שלה.", "p")}
+{both('© Omri Guez. Do not upload his tweaks and translations to another repository without written permission. <a href="https://github.com/Korel2000/omrirepo/blob/main/COPYRIGHT.md">Copyright notice</a>', '© עומרי גז. אין להעלות את הטוויקים והתרגומים שלו לסורס אחר בלי אישור בכתב. <a href="https://github.com/Korel2000/omrirepo/blob/main/COPYRIGHT.md">הודעת זכויות יוצרים</a>', "p")}
 <p><a href="https://github.com/Korel2000/omrirepo">GitHub</a></p>
 </div></footer>
 <script src="{up}assets/site.js"></script>
