@@ -2,7 +2,7 @@
 
 Personal jailbreak repository for Sileo / Zebra — Hebrew localizations, tweaks, and apps.
 
-**Source:** https://omrirepo.vercel.app/
+**Source:** https://korel2000.github.io/omrirepo/
 
 ## What's included
 
@@ -14,7 +14,7 @@ Ready-to-install tweaks and apps via Sileo (some are recommended to install thro
 
 ## Add in Sileo
 1. Sources → Edit → +  
-2. Add: `https://omrirepo.vercel.app/`  
+2. Add: `https://korel2000.github.io/omrirepo/`  
 3. Refresh
 
 ## Notes

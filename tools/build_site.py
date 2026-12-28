@@ -17,7 +17,7 @@ from catalog import CATALOG, SHOTS
 from prepare_debs import is_own, what
 
 BASE = "https://korel2000.github.io/omrirepo/"
-SOURCE = "https://omrirepo.vercel.app/"   # the address people add to Sileo: downloads through it are counted
+SOURCE = BASE   # the address people add to Sileo
 SUPPORT_URL = "https://github.com/Korel2000/omrirepo/issues"
 def copyright_view(pid):
     en = "\u00a9 2026 Omri Guez. This " + ("translation" if "hebrew" in pid or "he-locale" in pid else "tweak") + " is the work of Omri Guez; it may not be uploaded to another repository or republished without his written permission."
